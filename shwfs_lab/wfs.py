@@ -139,3 +139,24 @@ def simulate_frames(
     rng = np.random.default_rng(seed + 1)
     for phi in phases:
         yield phi, measure(phi, geom, rng if noisy else None)
+
+
+def spots_from_shifts(
+    shift_x: np.ndarray, shift_y: np.ndarray, geom: WFSGeometry, flux: float | None = None
+) -> np.ndarray:
+    """Spot images of FULLY lit lenslets that are shifted by given sub-pixel amounts.
+
+    shift_x, shift_y: arrays of shape (M,) in detector pixels. Returns (M, N, N) in photons.
+    Same physics as `spot_images` (a pure tilt on a full square patch), but for any number of
+    independent trials. Used for centroid tests and benchmarks.
+    """
+    sx, sy = np.atleast_1d(shift_x), np.atleast_1d(shift_y)
+    n = np.arange(geom.npx)
+    # tilt phase giving a shift of s pixels: 2 pi s n / N per phase sample
+    px = np.exp(2j * np.pi * sx[:, None] * n / geom.window)  # (M, npx)
+    py = np.exp(2j * np.pi * sy[:, None] * n / geom.window)
+    field = py[:, :, None] * px[:, None, :]
+    spec = np.fft.fftshift(np.fft.fft2(field, s=(geom.window, geom.window)), axes=(-2, -1))
+    img = np.abs(spec) ** 2
+    flux = geom.cfg.photons_per_subap if flux is None else flux
+    return img / img.sum(axis=(-2, -1), keepdims=True) * flux
