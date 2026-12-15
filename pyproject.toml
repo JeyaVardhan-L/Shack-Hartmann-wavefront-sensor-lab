@@ -1,0 +1,18 @@
+[project]
+name = "shwfs_lab"
+version = "0.1.0"
+description = "Shack-Hartmann wavefront sensing, turbulence characterisation and adaptive optics, from scratch in numpy/scipy"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["shwfs_lab"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
