@@ -92,8 +92,8 @@ def test_noise_propagation_matches_monte_carlo():
 
 
 def test_truncation_and_tikhonov_reduce_noise_gain():
-    a40 = R.interaction_matrix(GEOM, 60)
-    gains = [R.noise_propagation(R.modal_reconstructor(a40, rcond=r)) for r in (1e-3, 0.05, 0.2)]
+    a40 = R.interaction_matrix(GEOM, 200)  # more modes than the 16x16 sensor can separate
+    gains = [R.noise_propagation(R.modal_reconstructor(a40, rcond=r)) for r in (1e-3, 0.05, 0.12)]
     assert gains[0] > gains[1] > gains[2]
     plain = R.noise_propagation(R.modal_reconstructor(a40, tikhonov=0.0))
     reg = R.noise_propagation(R.modal_reconstructor(a40, tikhonov=0.1))

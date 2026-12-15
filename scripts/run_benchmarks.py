@@ -1,4 +1,4 @@
-"""Benchmarks. Usage: python scripts/run_benchmarks.py centroid   (more sections in later chunks).
+"""Benchmarks. Usage: python scripts/run_benchmarks.py centroid | reconstruct  (more later).
 
 centroid: RMS shift error and runtime of the four centroiders versus photon count.
 """
@@ -84,5 +84,9 @@ if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "centroid"
     if which == "centroid":
         main_centroid()
+    elif which == "reconstruct":
+        import bench_reconstruct  # sits next to this file
+
+        bench_reconstruct.main()
     else:
         raise SystemExit(f"unknown benchmark {which!r}")

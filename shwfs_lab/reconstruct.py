@@ -72,8 +72,15 @@ def interaction_matrix(geom: WFSGeometry, n_modes: int) -> np.ndarray:
 def modal_reconstructor(
     interaction: np.ndarray, rcond: float = 1e-3, tikhonov: float = 0.0
 ) -> np.ndarray:
-    """Slopes -> Zernike coefficients [rad] (modes 2..n+1):  a = A^+ s  (A = interaction)."""
-    return regularised_pinv(interaction, rcond, tikhonov)
+    """Slopes -> Zernike coefficients [rad] (modes 2..n+1):  a = A^+ s  (A = interaction).
+
+    The columns of A are first scaled to unit length. Without that, singular values would just
+    reflect how steep each mode is (high orders have huge gradients) and a cutoff would throw
+    away the low-order modes. After scaling, small singular values mean "nearly a combination of
+    other modes" (poorly separable, noise-amplifying), which is what we want to cut.
+    """
+    norm = np.linalg.norm(interaction, axis=0)
+    return regularised_pinv(interaction / norm, rcond, tikhonov) / norm[:, None]
 
 
 def coefficients_to_phase(
