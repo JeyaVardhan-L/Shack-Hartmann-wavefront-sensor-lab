@@ -10,8 +10,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.special import j0
 
-# 0.023 * (2 pi)^2 ... is NOT used; the phase PSD constant is 0.023 with f in cycles/m.
-PSD_CONST = 0.023
+# Phase PSD constant, f in cycles/m. 0.0229 (not the rounded 0.023) gives D = 6.88 (r/r0)^(5/3).
+PSD_CONST = 0.0229
 _K0 = 3  # the (2*_K0+1)^2 FFT cells around f = 0 are handled by the low-frequency part
 _NSUB = 16  # sub-samples per axis when averaging the PSD over a cell
 
@@ -19,7 +19,7 @@ _NSUB = 16  # sub-samples per axis when averaging the PSD over a cell
 def phase_psd(f: np.ndarray, r0: float, L0: float = np.inf) -> np.ndarray:
     """Von Karman phase power spectral density [rad^2 m^2].
 
-    Phi(f) = 0.023 r0^(-5/3) (f^2 + 1/L0^2)^(-11/6),   f in cycles/m  (Kolmogorov if L0 = inf).
+    Phi(f) = 0.0229 r0^(-5/3) (f^2 + 1/L0^2)^(-11/6),   f in cycles/m  (Kolmogorov if L0 = inf).
     The f = 0 value is returned as 0 for Kolmogorov (piston is undefined).
     """
     f = np.asarray(f, dtype=float)
