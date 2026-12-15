@@ -19,7 +19,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 | M1 | Turbulence phase screens, frozen flow | [01](docs/learn/01-turbulence.md) | done |
 | M2 | Zernike polynomials, Noll statistics | [02](docs/learn/02-zernike.md) | done |
 | M3 | SH-WFS forward model | [03](docs/learn/03-shwfs-model.md) | done |
-| M4 | Centroiding | - | planned |
+| M4 | Centroiding (4 methods + benchmark) | [04](docs/learn/04-centroiding.md) | done |
 | M5 | Reconstruction | - | planned |
 | M6 | Turbulence characterisation | - | planned |
 | M7 | DM and closed-loop AO | - | planned |
