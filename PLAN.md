@@ -6,7 +6,7 @@ Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit land
 | # | Start | Milestone | What gets built | Files touched | What you should study | Commits | Done |
 |---|-------|-----------|-----------------|---------------|-----------------------|---------|------|
 | 1 | 00:05 | M0 | Repo skeleton, venv, pins, ruff, pytest, CI, `SystemConfig`, concept figure, README, this plan, lesson 00 | `pyproject.toml`, `requirements.txt`, `.github/`, `shwfs_lab/config.py`, `scripts/make_fig_m0.py`, `docs/learn/00-*` | What AO is; how a SH-WFS turns tilt into spot shift | 1-2 | [x] |
-| 2 | 00:47 | M1a | FFT phase screens (Kolmogorov, von Karman) with subharmonics; structure-function and variance tests | `turbulence.py`, `tests/test_turbulence.py` | Kolmogorov PSD, why FFT screens lack low frequencies, subharmonics | 2 | [ ] |
+| 2 | 00:47 | M1a | FFT phase screens (Kolmogorov, von Karman) with subharmonics; structure-function and variance tests | `turbulence.py`, `tests/test_turbulence.py` | Kolmogorov PSD, why FFT screens lack low frequencies, subharmonics | 2 | [x] |
 | 3 | 01:22 | M1b | Frozen-flow time series (sub-pixel shift), lesson 01, figure | `turbulence.py`, `scripts/make_fig_m1.py`, `docs/learn/01-*` | Taylor frozen flow, Fourier shift theorem | 1-2 | [ ] |
 | 4 | 02:07 | M2 | Noll Zernikes, Noll covariance/variance, orthonormality + variance tests, lesson 02 | `zernike.py`, tests, `docs/learn/02-*` | Noll indexing, radial polynomials, residual variance table | 2 | [ ] |
 | 5 | 02:55 | M3 | SH-WFS forward model: pupil, lenslets, FFT spots, photon/read noise; tip/tilt test; lesson 03 | `wfs.py`, tests, `docs/learn/03-*` | Spot formation by FFT, sampling, slope-shift relation | 2 | [ ] |
@@ -28,3 +28,4 @@ Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit land
 - `io.py` is built in chunk 15 but the loader's metadata schema is drafted in chunk 5 notes; a data-format doc ships with the loader.
 - PyTorch and Streamlit go in separate optional requirement files (`requirements-ml.txt`, `requirements-app.txt`) so CI stays fast.
 - Cross-checks against HCIPy/aotools are optional tests that skip when the package is missing.
+- Phase screens: plain FFT + 3x3 centre-sampled subharmonics (Schmidt) under-estimated D(r) by 10-30% at 1 m lags. Fix: the 7x7 cells nearest f=0 are handled outside the FFT by sinusoids with random frequency inside each cell (variance = PSD integral over the cell), recursed 10 levels. Result: D(r) within ~3% for 2 px to 1.3 m lags (tests allow 10%). Cause was missing sub-1e-3 c/m power: Kolmogorov D(r) share from below f_min goes as f_min^(1/3), which decays slowly.
