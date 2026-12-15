@@ -14,7 +14,7 @@ $r_0$ (the **Fried parameter**, a few cm to 20 cm at 500 nm) is the distance ove
 The same law in Fourier space is the **power spectrum** (phase PSD, $f$ in cycles/m)
 
 $$
-\Phi_\varphi(f) = 0.023\, r_0^{-5/3}\left(f^2 + \frac{1}{L_0^2}\right)^{-11/6}.
+\Phi_\varphi(f) = 0.0229\, r_0^{-5/3}\left(f^2 + \frac{1}{L_0^2}\right)^{-11/6}.
 $$
 
 With $L_0=\infty$ this is Kolmogorov. A finite **outer scale** $L_0$ (von Karman) flattens the spectrum at low $f$; the biggest eddies cannot be bigger than $L_0$ (tens of metres). That reduces tilt. Variance over a circular aperture, piston removed (Noll 1976):
