@@ -72,3 +72,49 @@ def test_reproducible_seed():
     a = T.phase_screen(64, 0.02, 0.1, 20.0, seed=7)
     b = T.phase_screen(64, 0.02, 0.1, 20.0, seed=7)
     assert np.array_equal(a, b)
+
+
+def test_frozen_flow_integer_shift_is_exact():
+    # v dt = 2 pixels per frame along +x: frame k is frame 0 moved 2k pixels to the right.
+    delta, dt = 0.05, 0.01
+    v = 2 * delta / dt
+    s = T.frozen_flow_series(32, delta, 4, dt, 0.1, 20.0, wind_speed=v, wind_dir=0.0, seed=2)
+    assert np.allclose(s[1][:, 2:], s[0][:, :-2], atol=1e-9)
+    assert np.allclose(s[3][:, 6:], s[0][:, :-6], atol=1e-9)
+
+
+def test_frozen_flow_wind_direction_up():
+    delta, dt = 0.05, 0.01
+    v = 3 * delta / dt
+    s = T.frozen_flow_series(32, delta, 3, dt, 0.1, 20.0, wind_speed=v, wind_dir=np.pi / 2, seed=4)
+    assert np.allclose(s[1][3:, :], s[0][:-3, :], atol=1e-9)  # moves along +y (row index)
+
+
+def test_taylor_temporal_structure_function():
+    # D_t(tau) must equal 6.88 (v tau / r0)^(5/3) for Kolmogorov turbulence.
+    delta, dt, v, r0 = 0.04, 0.004, 10.0, 0.1  # v dt = 1 pixel
+    d_t = []
+    for seed in range(8):
+        s = T.frozen_flow_series(16, delta, 64, dt, r0, np.inf, wind_speed=v, seed=seed)
+        d_t.append([np.mean((s[lag:] - s[:-lag]) ** 2) for lag in (2, 4, 8, 16)])
+    d_t = np.mean(d_t, axis=0)
+    th = T.structure_function_theory(v * dt * np.array([2, 4, 8, 16]), r0)
+    assert np.all(np.abs(d_t / th - 1) < 0.2), d_t / th
+
+
+def test_two_layers_have_correct_total_strength():
+    # Two layers, weights 0.5/0.5, each with r0 * 0.5^(-3/5): D(r) must stay 6.88 (r/r0)^(5/3).
+    delta, r0 = 0.05, 0.1
+    d = []
+    for seed in range(12):
+        s = T.frozen_flow_series(
+            48, delta, 2, 0.01, r0, np.inf, layers=[(0.5, 5.0, 0.0), (0.5, 15.0, 1.0)], seed=seed
+        )
+        d.append(T.structure_function(s[:1], np.array([4, 8])))
+    th = T.structure_function_theory(np.array([4, 8]) * delta, r0)
+    assert np.all(np.abs(np.mean(d, axis=0) / th - 1) < 0.2)
+
+
+def test_layer_weights_must_sum_to_one():
+    with pytest.raises(ValueError):
+        T.frozen_flow_series(8, 0.05, 2, 0.01, 0.1, layers=[(0.5, 5.0, 0.0)])

@@ -8,7 +8,6 @@ Schmidt 2010, "Numerical Simulation of Optical Wave Propagation"), written out f
 from __future__ import annotations
 
 import numpy as np
-from scipy.integrate import quad
 from scipy.special import j0
 
 # 0.023 * (2 pi)^2 ... is NOT used; the phase PSD constant is 0.023 with f in cycles/m.
@@ -119,14 +118,11 @@ def structure_function_theory(r: np.ndarray, r0: float, L0: float = np.inf) -> n
         return 6.88 * (r / r0) ** (5.0 / 3.0)
 
     def one(rr: float) -> float:
-        def integrand(logf: float) -> float:
-            f = np.exp(logf)
-            return float(
-                phase_psd(f, r0, L0) * (1.0 - j0(2 * np.pi * f * rr)) * 2 * np.pi * f * f
-            )
-
+        # Integrate in log f on a dense grid (the J0 oscillation needs many points per decade).
         lo, hi = np.log(1e-6 / L0), np.log(1e4 / rr)
-        return 2.0 * quad(integrand, lo, hi, limit=400)[0]
+        f = np.exp(np.linspace(lo, hi, 60000))
+        integrand = phase_psd(f, r0, L0) * (1.0 - j0(2 * np.pi * f * rr)) * 2 * np.pi * f * f
+        return 2.0 * np.trapezoid(integrand, np.log(f))
 
     return np.array([one(rr) for rr in r])
 
@@ -162,3 +158,66 @@ def aperture_phase_variance(screens: np.ndarray, mask: np.ndarray) -> float:
 def r0_at_wavelength(r0_ref: float, wl_ref: float, wl: float) -> float:
     """Scale Fried parameter between wavelengths: r0 proportional to lambda^(6/5)."""
     return r0_ref * (wl / wl_ref) ** 1.2
+
+
+# ---------------------------------------------------------------------------------------------
+# Frozen-flow time series
+# ---------------------------------------------------------------------------------------------
+
+# (fraction of turbulence strength, wind speed [m/s], wind direction [rad])
+Layer = tuple[float, float, float]
+
+
+def _next_pow2(m: int) -> int:
+    return 1 << int(np.ceil(np.log2(m)))
+
+
+def frozen_flow_series(
+    n_pix: int,
+    delta: float,
+    n_frames: int,
+    dt: float,
+    r0: float,
+    L0: float = np.inf,
+    layers: list[Layer] | None = None,
+    wind_speed: float = 10.0,
+    wind_dir: float = 0.0,
+    seed: int | np.random.Generator | None = None,
+) -> np.ndarray:
+    """Phase over an n_pix x n_pix pupil grid for n_frames frames [rad], shape (n_frames, n, n).
+
+    Taylor's frozen-flow hypothesis: the turbulence pattern does not change, it is blown past the
+    pupil with the wind velocity v. So  phi(x, t) = phi0(x - v t).  Hence the temporal structure
+    function at lag tau equals the spatial one at separation v tau.
+
+    Each layer is (weight w, speed [m/s], direction [rad]). Weights sum to 1 and give the share
+    of total turbulence strength (Cn^2 integral); a layer has Fried parameter r0 * w^(-3/5).
+    With `layers=None` one layer is used with `wind_speed` and `wind_dir`.
+    Sub-pixel shifts use cubic-spline interpolation (scipy.ndimage.map_coordinates, order 3).
+    """
+    from scipy.ndimage import map_coordinates
+
+    rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
+    if layers is None:
+        layers = [(1.0, wind_speed, wind_dir)]
+    total = sum(w for w, _, _ in layers)
+    if not np.isclose(total, 1.0):
+        raise ValueError(f"layer weights must sum to 1, got {total}")
+    t_total = (n_frames - 1) * dt
+    out = np.zeros((n_frames, n_pix, n_pix))
+    iy, ix = np.mgrid[:n_pix, :n_pix].astype(float)
+    for w, speed, wdir in layers:
+        shift_pix = speed * t_total / delta
+        n_big = _next_pow2(int(np.ceil(n_pix + shift_pix)) + 8)
+        big = phase_screen(n_big, delta, r0 * w ** (-3.0 / 5.0), L0, rng)
+        vx, vy = speed * np.cos(wdir) / delta, speed * np.sin(wdir) / delta  # pixels / s
+        # Start at the far side so the pattern slides through the middle of the big screen.
+        x0 = (n_big - n_pix) / 2 + vx * t_total / 2
+        y0 = (n_big - n_pix) / 2 + vy * t_total / 2
+        for k in range(n_frames):
+            # Pupil pixel (x, y) at time t sees the screen at (x - v t): features move along +v.
+            sx, sy = x0 + ix - vx * k * dt, y0 + iy - vy * k * dt
+            c0x, c0y = int(np.floor(sx.min())) - 3, int(np.floor(sy.min())) - 3
+            crop = big[c0y : int(np.ceil(sy.max())) + 4, c0x : int(np.ceil(sx.max())) + 4]
+            out[k] += map_coordinates(crop, [sy - c0y, sx - c0x], order=3, mode="nearest")
+    return out
