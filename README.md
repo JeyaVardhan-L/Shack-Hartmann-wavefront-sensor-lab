@@ -8,13 +8,15 @@ There is no ISRO dataset here, so the project **simulates** SH-WFS time series w
 
 ![SH-WFS concept](docs/figures/00_shwfs_concept.png)
 
+![Structure function: simulation vs theory](docs/figures/01_structure_function.png)
+
 ## Status
 The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tests and a lesson in [docs/learn/](docs/learn/).
 
 | Milestone | Topic | Lesson | Status |
 |-----------|-------|--------|--------|
 | M0 | Setup, AO and SH-WFS basics | [00](docs/learn/00-what-is-ao.md) | done |
-| M1 | Turbulence phase screens | - | planned |
+| M1 | Turbulence phase screens, frozen flow | [01](docs/learn/01-turbulence.md) | done |
 | M2 | Zernike polynomials | - | planned |
 | M3 | SH-WFS forward model | - | planned |
 | M4 | Centroiding | - | planned |
@@ -28,7 +30,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -e .
 python -m pytest -q
 ruff check .
 ```
