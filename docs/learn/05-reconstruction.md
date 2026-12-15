@@ -25,7 +25,7 @@ A^{+}=V\,\mathrm{diag}\!\Big(\frac{f_i}{\sigma_i}\Big)U^T,\qquad
 f_i=\begin{cases}\dfrac{\sigma_i^2}{\sigma_i^2+\lambda^2}&\sigma_i>\text{rcond}\cdot\sigma_{\max}\\[2mm] 0&\text{otherwise}\end{cases}
 $$
 
-- **Truncated SVD** (`rcond`): drop the weakest singular values. Those directions are modes the sensor barely sees, so noise on them would be amplified.
+- **Truncated SVD** (`rcond`): drop the weakest singular values. Those directions are modes the sensor barely separates from others, so noise on them would be amplified. The columns of $A$ are scaled to unit length first; otherwise the singular values just measure how steep each mode is and a cutoff would delete the low-order modes (we hit exactly this bug in the first benchmark: 90 modes gave 3.7 rad error).
 - **Tikhonov** (`tikhonov`, $\lambda=$ `tikhonov` $\cdot\sigma_{\max}$): smoothly damp them instead.
 
 Mode 1 (piston) is excluded from $A$ since it makes no slopes.
@@ -48,7 +48,30 @@ If the slopes have independent noise $\sigma$ (in rad/m), the reconstruction err
 4. The Fried waffle really is in the null space and is removed.
 5. Noise propagation matches a Monte Carlo; truncation and Tikhonov both lower the noise gain.
 
-Benchmarks and plots (residual RMS, noise propagation, speed) follow in the next chunk.
+
+## Benchmark (`python scripts/run_benchmarks.py reconstruct`)
+60 turbulence screens, $D/r_0=8.3$ (signal RMS 4.3 rad at the lenslets), 16x16 lenslets, slope noise given as centroid error in pixels. Residual RMS in rad (piston removed):
+
+| method | 0 px | 0.03 px | 0.1 px | 0.3 px | noise gain [rad per px] | build [s] | apply [us] |
+|---|---|---|---|---|---|---|---|
+| Southwell | 0.207 | 0.217 | 0.309 | 0.714 | 2.33 | 0.8 | ~40-90 |
+| Fried | 0.219 | 0.231 | 0.315 | 0.681 | 2.30 | 0.9 | ~40-90 |
+| modal 10 | 1.125 | 1.126 | 1.134 | 1.239 | 1.72 | 0.13 | |
+| modal 20 | 0.783 | 0.785 | 0.808 | 0.966 | 1.92 | 0.3 | |
+| modal 35 | 0.572 | 0.576 | 0.607 | 0.833 | 2.06 | 0.6 | |
+| modal 54 | 0.440 | 0.444 | 0.489 | 0.767 | 2.16 | 0.9 | |
+| modal 90 | 0.329 | 0.336 | 0.398 | 0.760 | 2.30 | 1.8 | |
+| modal 200 (rcond 0.1) | 0.237 | 0.249 | 0.340 | 0.769 | 2.44 | 5.4 | |
+
+![Error vs noise and SVD cutoff](../figures/05_error_vs_noise.png)
+![Input vs reconstructed wavefronts](../figures/05_reconstructions.png)
+
+What to read from it:
+- **Fitting error dominates** at low noise. Modal 10 leaves 1.1 rad because turbulence has power in higher modes. Modal reaches the zonal accuracy only with about 200 modes.
+- **Noise gain is almost the same for everything** (about 2 rad per px of centroid noise). The sensor, not the algorithm, sets it; the smoother modal reconstructors with few modes just have less fitting error to lose.
+- At 0.3 px of noise all methods are around 0.7-0.8 rad, i.e. noise dominated, and Fried is slightly better than Southwell.
+- **SVD cutoff:** with up to 90 modes nothing needs cutting (all normalised singular values are above 0.15). With 200 modes (more than 16x16 lenslets can separate) the best `rcond` is about 0.1 for every noise level tested, and cutting beyond 0.15 throws signal away. Rule used later: modal with at most 90 modes needs no cutoff; use `rcond` = 0.1 above that.
+- **Speed:** applying any of them is one 416-wide matrix-vector product, tens of microseconds in numpy. The build cost is paid once. Modal and zonal are the same cost at run time; there is no speed argument for either.
 
 ## Exercises
 1. Plot the singular values of `interaction_matrix(geom, 60)`. Where do they fall off? Why would the modes beyond that be risky?

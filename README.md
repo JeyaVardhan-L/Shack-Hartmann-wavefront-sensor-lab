@@ -20,7 +20,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 | M2 | Zernike polynomials, Noll statistics | [02](docs/learn/02-zernike.md) | done |
 | M3 | SH-WFS forward model | [03](docs/learn/03-shwfs-model.md) | done |
 | M4 | Centroiding (4 methods + benchmark) | [04](docs/learn/04-centroiding.md) | done |
-| M5 | Reconstruction | - | planned |
+| M5 | Reconstruction (zonal + modal, benchmark) | [05](docs/learn/05-reconstruction.md) | done |
 | M6 | Turbulence characterisation | - | planned |
 | M7 | DM and closed-loop AO | - | planned |
 | M8 | ML upgrade | - | planned |
