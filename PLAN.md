@@ -1,0 +1,30 @@
+# PLAN
+
+Build pace: real time, one chunk at a time. Minimum gap between chunk start times is 21 minutes.
+Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit lands.
+
+| # | Start | Milestone | What gets built | Files touched | What you should study | Commits | Done |
+|---|-------|-----------|-----------------|---------------|-----------------------|---------|------|
+| 1 | 00:05 | M0 | Repo skeleton, venv, pins, ruff, pytest, CI, `SystemConfig`, concept figure, README, this plan, lesson 00 | `pyproject.toml`, `requirements.txt`, `.github/`, `shwfs_lab/config.py`, `scripts/make_fig_m0.py`, `docs/learn/00-*` | What AO is; how a SH-WFS turns tilt into spot shift | 1-2 | [x] |
+| 2 | 00:47 | M1a | FFT phase screens (Kolmogorov, von Karman) with subharmonics; structure-function and variance tests | `turbulence.py`, `tests/test_turbulence.py` | Kolmogorov PSD, why FFT screens lack low frequencies, subharmonics | 2 | [ ] |
+| 3 | 01:22 | M1b | Frozen-flow time series (sub-pixel shift), lesson 01, figure | `turbulence.py`, `scripts/make_fig_m1.py`, `docs/learn/01-*` | Taylor frozen flow, Fourier shift theorem | 1-2 | [ ] |
+| 4 | 02:07 | M2 | Noll Zernikes, Noll covariance/variance, orthonormality + variance tests, lesson 02 | `zernike.py`, tests, `docs/learn/02-*` | Noll indexing, radial polynomials, residual variance table | 2 | [ ] |
+| 5 | 02:55 | M3 | SH-WFS forward model: pupil, lenslets, FFT spots, photon/read noise; tip/tilt test; lesson 03 | `wfs.py`, tests, `docs/learn/03-*` | Spot formation by FFT, sampling, slope-shift relation | 2 | [ ] |
+| 6 | 03:37 | M4 | CoG, thresholded CoG, weighted CoG, correlation centroiding; benchmark vs photons and runtime; lesson 04 | `centroid.py`, `scripts/run_benchmarks.py`, tests | Centroid bias and noise, thresholding | 2 | [ ] |
+| 7 | 04:27 | M5a | Zonal (Southwell) + modal reconstructors, interaction matrix, SVD / Tikhonov; recovery tests | `reconstruct.py`, tests | Slope model, least squares, SVD truncation | 2 | [ ] |
+| 8 | 05:03 | M5b | Reconstructor benchmark (RMS, noise propagation, speed), figures, lesson 05 | `scripts/run_benchmarks.py`, `docs/learn/05-*` | Noise propagation, trade-offs | 1-2 | [ ] |
+| 9 | 05:47 | M6a | r0 from Zernike variance and from slope variance (DIMM-style), seeing, L0 | `characterize.py`, tests | Slope variance theory, DIMM | 2 | [ ] |
+| 10 | 06:34 | M6b | tau0, Greenwood frequency, wind from slope cross-correlation; accuracy table; lesson 06 | `characterize.py`, tests, `docs/learn/06-*` | Temporal structure function, wind estimation | 2 | [ ] |
+| 11 | 07:12 | M7a | DM: actuators, Gaussian influence, command matrix, stroke units, saturation; lesson 07 part 1 | `dm.py`, tests | Influence functions, fitting error | 1-2 | [ ] |
+| 12 | 08:14 | M7b | Closed loop with leaky integrator + latency, Strehl metrics, open vs closed plots, GIF | `ao_loop.py`, `metrics.py`, `scripts/run_ao_loop.py`, `docs/learn/07-*` | Loop gain, rejection, servo lag | 2-3 | [ ] |
+| 13 | 09:22 | M8a | Dataset builder, CNN slopes -> Zernike, comparison with modal at low SNR | `ml/`, `scripts/generate_dataset.py`, lesson 08 part 1 | Supervised learning on slopes, honest comparison | 2 | [ ] |
+| 14 | 10:22 | M8b | Temporal predictor, latency compensation in the loop, honest results | `ml/`, lesson 08 part 2 | Prediction vs servo lag | 2 | [ ] |
+| 15 | 11:32 | M9 | Streamlit dashboard, `io.py` loaders, final README, results table, limitations, DIY hardware future work | `app/`, `io.py`, `README.md` | Plugging in real data | 2-3 | [ ] |
+
+## Decisions
+
+- Python: only 3.14 is installed here, so the venv and pins use 3.14. Code uses nothing newer than 3.11 features, and `pyproject.toml` says `>=3.11`. CI runs 3.14 so it matches the pins.
+- Slope convention: slopes are wavefront gradients in rad/m of aperture (or equivalently spot shift in pixels). Fixed in M3 and documented there.
+- `io.py` is built in chunk 15 but the loader's metadata schema is drafted in chunk 5 notes; a data-format doc ships with the loader.
+- PyTorch and Streamlit go in separate optional requirement files (`requirements-ml.txt`, `requirements-app.txt`) so CI stays fast.
+- Cross-checks against HCIPy/aotools are optional tests that skip when the package is missing.
