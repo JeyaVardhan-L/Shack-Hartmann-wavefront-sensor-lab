@@ -17,8 +17,8 @@ Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit land
 | 10 | 06:34 | M6b | tau0, Greenwood frequency, wind from slope cross-correlation; accuracy table; lesson 06 | `characterize.py`, tests, `docs/learn/06-*` | Temporal structure function, wind estimation | 2 | [x] |
 | 11 | 07:12 | M7a | DM: actuators, Gaussian influence, command matrix, stroke units, saturation; lesson 07 part 1 | `dm.py`, tests | Influence functions, fitting error | 1-2 | [x] |
 | 12 | 08:14 | M7b | Closed loop with leaky integrator + latency, Strehl metrics, open vs closed plots, GIF | `ao_loop.py`, `metrics.py`, `scripts/run_ao_loop.py`, `docs/learn/07-*` | Loop gain, rejection, servo lag | 2-3 | [x] |
-| 13 | 09:22 | M8a | Dataset builder, CNN slopes -> Zernike, comparison with modal at low SNR | `ml/`, `scripts/generate_dataset.py`, lesson 08 part 1 | Supervised learning on slopes, honest comparison | 2 | [ ] |
-| 14 | 10:22 | M8b | Temporal predictor, latency compensation in the loop, honest results | `ml/`, lesson 08 part 2 | Prediction vs servo lag | 2 | [ ] |
+| 13 | 09:22 | M8a | Dataset builder, CNN slopes -> Zernike, comparison with modal at low SNR | `ml/`, `scripts/generate_dataset.py`, lesson 08 part 1 | Supervised learning on slopes, honest comparison | 2 | [x] |
+| 14 | 10:22 | M8b | Temporal predictor, latency compensation in the loop, honest results | `ml/`, lesson 08 part 2 | Prediction vs servo lag | 2 | [x] |
 | 15 | 11:32 | M9 | Streamlit dashboard, `io.py` loaders, final README, results table, limitations, DIY hardware future work | `app/`, `io.py`, `README.md` | Plugging in real data | 2-3 | [ ] |
 
 ## Decisions
@@ -39,3 +39,5 @@ Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit land
 - DM: actuators at lenslet corners plus one ring outside the pupil (margin = 1 pitch; margin 0.5 left a 9x larger residual). Commands are in stroke units, phase_per_stroke = 4 pi stroke / lambda, stroke 2 um, Gaussian coupling 0.15. Slope-to-command via poke matrix and regularised pseudo-inverse.
 - Branching (user request, 2026-12-16): chunks 13-14 (ML) are developed on branch `ml-upgrade` and chunk 15 (dashboard, io.py, final README) on branch `dashboard`, each created from `main`, pushed, and merged into `main` with a normal merge commit when done. No force-push, no history rewriting.
 - Chunk 12 actually started at 08:36 (the 08:14 slot was missed when the session clock jumped); chunks 13-15 keep their times (all gaps stay >= 21 min). Loop: latency L means a command takes effect L frames after the measurement; Strehl uses the PSF peak. Open-loop reference is recorded in every run.
+- ML (chunk 13): targets are the first 20 Zernike modes (j=2..21); baselines are the classical pseudo-inverse and a per-photon-bin ridge regression (the strongest linear competitor). PyTorch stays optional; its test uses importorskip so CI runs without it.
+- Chunk 14: predictive control learns the change of the pseudo-open-loop command; baselines include a per-wind linear filter so the CNN is not compared only with weak ones. The run finished about 13:00 (restarts and a clock jump), past chunk 15's 11:32 slot, so chunk 15 starts right after the merge (more than 21 min after chunk 14 started).
