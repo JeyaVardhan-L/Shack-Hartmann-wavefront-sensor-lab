@@ -21,7 +21,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 | M3 | SH-WFS forward model | [03](docs/learn/03-shwfs-model.md) | done |
 | M4 | Centroiding (4 methods + benchmark) | [04](docs/learn/04-centroiding.md) | done |
 | M5 | Reconstruction (zonal + modal, benchmark) | [05](docs/learn/05-reconstruction.md) | done |
-| M6 | Turbulence characterisation (r0, seeing, L0 done; tau0 and wind next) | [06](docs/learn/06-characterisation.md) | in progress |
+| M6 | Turbulence characterisation (r0, seeing, L0, tau0, wind, Greenwood) | [06](docs/learn/06-characterisation.md) | done |
 | M7 | DM and closed-loop AO | - | planned |
 | M8 | ML upgrade | - | planned |
 | M9 | Dashboard and polish | - | planned |

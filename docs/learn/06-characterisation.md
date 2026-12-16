@@ -1,7 +1,7 @@
 # 06 - Turbulence characterisation
 
 Code: `shwfs_lab/characterize.py`. Tests: `tests/test_characterize.py`. Figure: `scripts/make_fig_m6.py`.
-(This lesson is finished in the next chunk with $\tau_0$, Greenwood frequency and wind.)
+Part 2 (time-domain: wind, $\tau_0$, Greenwood frequency) code is in `shwfs_lab/temporal.py`, tests in `tests/test_temporal.py`, table from `scripts/make_table_m6.py`.
 
 ## What we want to know
 From the SH-WFS time series, how strong is the turbulence? The headline numbers:
@@ -49,6 +49,39 @@ $$
 
 ## Noise
 White slope noise adds $2\sigma^2$ to every differential variance. `noise_var` removes it (the test uses 0.16 px of noise; without the correction $r_0$ is biased by more than 5%).
+
+## Wind speed and direction (frozen flow)
+Taylor's hypothesis says the slope pattern is carried by the wind. So the slope at lenslet $\mathbf x+\mathbf v\tau$ at time $t+\tau$ equals the slope at $\mathbf x$ at time $t$. The spatio-temporal cross-correlation
+
+$$
+C(\Delta,\tau)=\big\langle g(\mathbf x,t)\,g(\mathbf x+\Delta,\,t+\tau)\big\rangle
+$$
+
+peaks at $\Delta=\mathbf v\tau/d$ lenslets. `slope_crosscorr` computes it for offsets up to 4 lenslets, `wind_from_slopes` finds the peak (parabolas in x and y) for several lags and fits a straight line through the origin: displacement $=(v\,dt/d)\cdot$lag. Lags are chosen so the shift is 0.5 to 2.5 lenslets (a first pass estimates the speed). The direction is $\arctan(v_y/v_x)$ with x = columns, y = rows, 0 = +x. It needs no knowledge of $r_0$.
+
+An independent check, `speed_from_temporal_slopes`, fits the temporal slope structure function $D_g(\tau)$ to the same Fourier model as above with separation $\mathbf v\tau$ (`slope_temporal_model`), given $r_0$, $L_0$ and the direction. It agrees with the correlation within about 6%.
+
+## Coherence time and Greenwood frequency
+$$
+D_\varphi(\tau)=6.88\Big(\frac{v\tau}{r_0}\Big)^{5/3}=1\ \Rightarrow\ \tau_0=0.314\,\frac{r_0}{v},\qquad f_G=0.427\,\frac{v}{r_0}\ (f_G\tau_0=0.134).
+$$
+$\tau_0$ is how long the phase stays within 1 rad (a test checks that the simulator's temporal structure function equals 1 rad$^2$ at $\tau_0$ to within 12%). $f_G$ sets how fast the AO loop must be: the servo-lag error is about $(f_G/f_{3dB})^{5/3}$ rad$^2$, used in lesson 07. With several layers use $v_{\text{eff}}=(\sum w_iv_i^{5/3})^{3/5}$ (`effective_wind_speed`). Our estimators assume one layer: with two layers moving differently the correlation shows two peaks and the single-peak estimate returns something in between.
+
+## Accuracy table (`python scripts/make_table_m6.py`)
+One 400-frame (0.4 s at 1 kHz) series per row, 16x16 lenslets, $D=1$ m, 0.03 px of slope noise added (and subtracted in the variances):
+
+| true r0 [m] | est r0 | true L0 | est L0 | seeing true / est ['] | v true / est [m/s] | dir true / est [deg] | tau0 true / est [ms] | f_G true / est [Hz] |
+|---|---|---|---|---|---|---|---|---|
+| 0.06 | 0.056 | 10.0 | 4 | 1.35 / 1.31 | 8.0 / 8.1 | 30 / 33 (+2.8) | 2.35 / 2.17 | 57 / 62 |
+| 0.1 | 0.095 | 25.0 | 4 | 0.84 / 0.67 | 10.0 / 10.2 | 0 / 0 (-0.1) | 3.14 / 2.93 | 43 / 46 |
+| 0.1 | 0.096 | 25.0 | 7 | 0.84 / 0.76 | 20.0 / 20.2 | 135 / 135 (0.0) | 1.57 / 1.49 | 85 / 90 |
+| 0.15 | 0.152 | 50.0 | 6 | 0.57 / 0.42 | 5.0 / 4.8 | -90 / -90 (+0.4) | 9.42 / 9.83 | 14 / 14 |
+| 0.08 | 0.076 | 15.0 | 5 | 1.03 / 0.95 | 15.0 / 15.2 | 60 / 60 (+0.1) | 1.67 / 1.56 | 80 / 86 |
+| 0.12 | 0.118 | 25.0 | 39 | 0.69 / 0.73 | 30.0 / 30.1 | 200 / 201 (+1.3) | 1.26 / 1.23 | 107 / 109 |
+
+Stated tolerances (also asserted in the tests): $r_0$ within about 7%, wind speed within 4%, direction within 3 degrees, $\tau_0$ within 7%, $f_G$ within 8%.
+
+**What does not work well:** $L_0$ from a single 0.4 s record. The wind carries only 4-12 m of turbulence past the pupil, so there are few independent tilt samples, and the tilt variance estimate is poor (4-7 m instead of 25 m in four rows). A too-small $L_0$ also pulls the "seeing" down (0.67" vs 0.84"). Quote $r_0$ and wind from short records, but average tilt over many seconds or minutes before trusting $L_0$.
 
 ## Exercises
 1. Run `differential_slope_variances` with `seps=(1,)`. Why is the formula less trustworthy at one-lenslet separation?
