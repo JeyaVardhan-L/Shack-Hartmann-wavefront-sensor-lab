@@ -83,12 +83,15 @@ def _make_sensor(cfg, geom, loop: LoopConfig, rng):
 
 def run_loop(
     cfg: SystemConfig, loop: LoopConfig, phases: np.ndarray, closed: bool = True,
-    snapshot_frames: tuple = (), system=None, seed: int = 0,
+    snapshot_frames: tuple = (), system=None, seed: int = 0, controller=None,
 ) -> LoopResult:
     """Run the loop over a stack of turbulence phases (n_frames, n_pix, n_pix) [rad].
 
     `closed=False` leaves the DM flat (open loop). The open-loop RMS/Strehl of the same
     turbulence are always recorded for comparison.
+
+    `controller(measured, applied) -> command` replaces the leaky integrator: `measured` is
+    C s (the residual in command space), `applied` the command on the DM during that exposure.
     """
     geom, dm, cmat = system or build_system(cfg)
     rng = np.random.default_rng(seed)
@@ -110,7 +113,11 @@ def run_loop(
         if k in snapshot_frames:
             out.snapshots[k] = (turb * geom.mask, resid * geom.mask)
         if closed:
-            state = loop.leak * state - loop.gain * (cmat @ measure(resid))
+            measured = cmat @ measure(resid)
+            if controller is None:
+                state = loop.leak * state - loop.gain * measured
+            else:
+                state = controller(measured, applied)
             out.saturated[k] = np.sum(np.abs(state) > 1.0)  # actuators asking for > full stroke
             state = np.clip(state, -1.0, 1.0)  # anti-windup: the state cannot exceed the stroke
             history.append(state.copy())
