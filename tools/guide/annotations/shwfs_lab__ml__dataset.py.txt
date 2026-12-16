@@ -1,0 +1,14 @@
+@title  Making examples to learn from
+@group  Machine learning
+
+== """
+Each example: noisy slopes from real spot images, the light level, and the true Zernike coefficients.
+
+== class Dataset
+Arrays that can be saved and loaded.
+
+== def build_dataset
+Random sky, random brightness, simulate the camera, centroid.
+
+== def _basis
+The 20 target shapes.

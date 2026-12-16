@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where machine learning helps &middot; shwfs lab</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+<div class="backbar"><a class="backlink" href="index.html#contents">&larr; Contents</a></div>
+
+<div class="divider">09 &middot; Where machine learning helps</div>
+<section class="chapter">
+  <header class="chapter-head">
+    <span class="num">CHAPTER 09</span>
+    <h2>Where machine learning helps</h2>
+    <p class="lede">A neural network helps in two places, and loses to a simple linear method in two others.</p>
+  </header>
+  <div class="prose">
+<p><strong>Reading slopes in dim light.</strong> A small convolutional network (CNN) maps a slope map to 20 Zernike numbers. The honest rival is <em>ridge regression</em>, the best straight-line rule learned from the same data. Below about 100 photons per lenslet the network wins, because junk spot readings are not a straight-line problem. Above about 150 the ridge regression wins.</p>
+    <p><strong>Predicting the air.</strong> Since the loop is late, guess where the pattern will be two frames ahead. <a class="srclink" href="source.html#shwfs_lab/ml/predictor.py@class CNNPredictor">the predictor</a></p>
+  </div>
+
+  <figure class="fig" data-fig="results">
+    <span class="fig-label">FIG_017</span>
+    <div class="fig-body"></div>
+    <figcaption><b>Six controllers</b> Choose 30 m/s and see the network lose to a linear filter made for that wind.</figcaption>
+  </figure>
+
+  <div class="prose">
+<p>A network cannot be trusted outside what it was trained on: it saw winds of 5 to 25 m/s. It also takes about 1.3 ms per frame on an ordinary processor, too slow for a 1000 Hz loop as written. <a class="srclink" href="source.html#shwfs_lab/ml/model.py@class SlopeNet">the CNN</a> <a class="srclink" href="source.html#shwfs_lab/ml/baselines.py@class RidgeBank">the rival</a></p><p>Longer version with equations and exercises: <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab/blob/main/docs/learn/08-machine-learning.md">lesson 08</a>.</p>
+  </div>
+
+  <figure class="fig">
+    <span class="fig-label">FIG_018</span>
+    <div class="fig-body"><img src="figures/08_ml_vs_linear.png" alt="Error against photon count for classical, ridge and CNN" loading="lazy"></div>
+    <figcaption><b>Dim light</b> Find where the green and orange lines cross.</figcaption>
+  </figure>
+
+  <div class="qa">
+    <div class="row"><span class="lab">IN:</span><span class="q">Why compare against ridge regression and not only the classical method?</span></div>
+    <div class="row"><span class="lab">OUT:</span><div class="a"><p>The classical pseudo-inverse knows nothing about noise or turbulence, so it is easy to beat. Ridge regression does know both, linearly. Only a win over it shows the network is doing something a matrix cannot.</p></div></div>
+  </div>
+</section>
+
+<nav class="pager measure"><a href="loop.html">&larr; 08 &middot; The mirror and the loop</a><a href="running.html">10 &middot; Running it &rarr;</a></nav>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

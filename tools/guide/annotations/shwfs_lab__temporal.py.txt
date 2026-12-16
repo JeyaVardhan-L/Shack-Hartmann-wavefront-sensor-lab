@@ -1,0 +1,32 @@
+@title  How fast is the turbulence moving?
+@group  Measuring the sky
+
+== """
+Wind, coherence time and Greenwood frequency from a time series of slopes.
+
+== def effective_wind_speed
+Combine several wind layers into one speed.
+
+== def tau0
+How long the wave stays roughly unchanged: 0.314 r0 / v.
+
+== def greenwood_frequency
+How fast a corrector must be: 0.427 v / r0.
+
+== def slope_crosscorr
+Compare the slope map with later, shifted copies of itself.
+
+== def _peak
+Locate the best shift to a fraction of a lenslet.
+
+== def wind_from_slopes
+The best shift grows with time delay; the rate of growth is the wind velocity.
+
+== def temporal_slope_structure
+How much each lenslet's slope changes over a time lag.
+
+== def slope_temporal_model
+The theory for that change at a given wind speed.
+
+== def speed_from_temporal_slopes
+A second wind-speed estimate: the speed whose theory best fits.

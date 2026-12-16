@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shack-Hartmann wavefront sensor lab, explained</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+
+<section class="cover wide">
+  <p class="eyebrow">shwfs_lab &middot; a field guide</p>
+  <h1>Making starlight <em>sharp</em> again.</h1>
+  <div class="columns">
+    <p>This project simulates a telescope that looks through turbulent air, measures how the air bent the light, and bends a mirror to undo it.</p>
+    <p>You need no background. The guide starts with what a wave of light is and ends with neural networks that guess where the air will be next. Each idea comes with a figure you can move.</p>
+    <p>The code is Python, written from scratch with numpy and scipy. The <a href="source.html">Source</a> page puts a plain note beside every block of it.</p>
+    <p>Short answers to the questions people ask are on the <a href="questions.html">Questions</a> page. The glossary is at the bottom of this one.</p>
+    <p>One warning before the numbers: all of them are simulated. The project has never seen a real sensor, and <a href="gaps.html">What is missing</a> says what that costs.</p>
+  </div>
+</section>
+
+<figure class="fig fig-demo">
+  <span class="fig-label">FIG_000</span>
+  <div class="fig-body"><img src="figures/07_ao_loop.gif" alt="Animation: turbulent wavefront, what is left after the mirror, and the star image without and with correction"></div>
+  <figcaption><b>The whole idea</b> From left: the wrinkled wave, what remains after the mirror, the star without correction and with it. Output of the simulator.</figcaption>
+</figure>
+
+<div class="divider" id="contents">Contents</div>
+
+<ol class="toc measure">
+  <li><a href="light.html"><span class="n">01</span><span class="t">Light, air and blur</span><span class="d">start here</span></a></li>
+  <li><a href="turbulence.html"><span class="n">02</span><span class="t">Describing the turbulence</span><span class="d">turbulence.py</span></a></li>
+  <li><a href="sensor.html"><span class="n">03</span><span class="t">The Shack-Hartmann sensor</span><span class="d">wfs.py</span></a></li>
+  <li><a href="centroid.html"><span class="n">04</span><span class="t">Finding the spots</span><span class="d">centroid.py</span></a></li>
+  <li><a href="zernike.html"><span class="n">05</span><span class="t">Shapes of a wavefront</span><span class="d">zernike.py</span></a></li>
+  <li><a href="reconstruct.html"><span class="n">06</span><span class="t">From slopes to wavefront</span><span class="d">reconstruct.py</span></a></li>
+  <li><a href="sky.html"><span class="n">07</span><span class="t">Measuring the sky</span><span class="d">characterize.py</span></a></li>
+  <li><a href="loop.html"><span class="n">08</span><span class="t">The mirror and the loop</span><span class="d">dm.py, ao_loop.py</span></a></li>
+  <li><a href="ml.html"><span class="n">09</span><span class="t">Where machine learning helps</span><span class="d">ml/</span></a></li>
+  <li><a href="running.html"><span class="n">10</span><span class="t">Running it</span><span class="d">scripts, tests, app</span></a></li>
+  <li><a href="gaps.html"><span class="n">11</span><span class="t">What is missing</span><span class="d">work to do next</span></a></li>
+</ol>
+
+<div class="divider" id="words">Words</div>
+
+<ul class="ledger measure">
+<li><span class="k">Aberration</span><div><p>Any departure of a wavefront from the ideal shape.</p></div></li>
+<li><span class="k">Actuator</span><div><p>One piston that pushes the deformable mirror.</p></div></li>
+<li><span class="k">Arcsecond</span><div><p>1/3600 of a degree, the usual unit of star blur.</p></div></li>
+<li><span class="k">Centroid</span><div><p>The estimated centre of a spot.</p></div></li>
+<li><span class="k">Frozen flow</span><div><p>Treating turbulence as a fixed pattern carried by wind.</p></div></li>
+<li><span class="k">Gain</span><div><p>How much of each measured error is corrected per step.</p></div></li>
+<li><span class="k">Latency</span><div><p>Delay between measuring and correcting.</p></div></li>
+<li><span class="k">Lenslet</span><div><p>One small lens in the sensor's grid.</p></div></li>
+<li><span class="k">Phase</span><div><p>Where in its cycle a wave is; here, the delay across the pupil in radians.</p></div></li>
+<li><span class="k">Pupil</span><div><p>The round opening of the telescope.</p></div></li>
+<li><span class="k">r0</span><div><p>Size of an air patch that stays roughly flat.</p></div></li>
+<li><span class="k">Residual</span><div><p>What is left after correction.</p></div></li>
+<li><span class="k">Seeing</span><div><p>Width of a long-exposure star image.</p></div></li>
+<li><span class="k">Strehl ratio</span><div><p>Image peak divided by that of a perfect telescope. 1 is perfect.</p></div></li>
+<li><span class="k">Zernike mode</span><div><p>One standard shape on a circle.</p></div></li>
+</ul>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

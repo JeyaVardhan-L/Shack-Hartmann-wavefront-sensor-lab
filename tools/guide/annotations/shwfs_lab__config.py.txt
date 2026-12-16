@@ -1,0 +1,13 @@
+@title  Every setting of the system, in one place
+@group  Start here
+
+== """
+`SystemConfig` is the one object passed around the whole lab. It holds the telescope, the sensor, the air and the noise. All values are in SI units.
+
+== class SystemConfig
+A *frozen* dataclass: once made it cannot change. That also lets it be used as a cache key, so an expensive calibration is done once per setting.
+
+The defaults: a 1 m telescope, 16 lenslets across, green light at 500 nm, r0 of 10 cm, 1000 frames a second, 500 photons per lenslet.
+
+== def subap_size
+Small derived values. `with_()` returns a copy with some fields changed, which is how experiments vary one thing at a time.

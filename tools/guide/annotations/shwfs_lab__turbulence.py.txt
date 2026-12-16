@@ -1,0 +1,35 @@
+@title  Making a random sky that follows turbulence theory
+@group  The atmosphere
+
+== """
+A *phase screen* is one random picture of the wrinkle the air puts on a flat wave. The constant 0.0229 is used instead of the rounded 0.023 so that D(r) comes out as exactly 6.88 (r/r0)^(5/3).
+
+== def phase_psd
+The *power spectrum*: how much wrinkle there is at each spatial size. Large sizes (small f) dominate. `L0` caps how large.
+
+== def _fft_part
+Fill a grid with random complex numbers, weighted by the square root of the spectrum, and Fourier transform. The few cells around zero frequency are left empty for the next function.
+
+== def _low_frequency_part
+The very large ripples, which a plain FFT cannot represent. Without them D(r) came out well below theory. Each cell gets one sinusoid at a random frequency inside the cell, so no size is favoured.
+
+== def phase_screen
+The function everyone calls: the two parts added. Pass `seed` to get the same sky again.
+
+== def structure_function_theory
+What D(r) should be, from the formula (or a numerical integral when L0 is finite). Tests compare simulated screens against this.
+
+== def structure_function(
+What D(r) actually is in a set of screens: average squared difference between points a given distance apart.
+
+== def aperture_phase_variance
+Total wrinkle inside the round pupil, to check against Noll's 1.03 (D/r0)^(5/3).
+
+== def r0_at_wavelength
+r0 grows with wavelength as the 6/5 power, so infrared light sees calmer air.
+
+== # Frozen-flow time series
+Moving turbulence. A *layer* is (share of strength, wind speed, wind direction).
+
+== def frozen_flow_series
+Make one large screen and slide the pupil across it. Cubic interpolation handles movements of a fraction of a pixel. Several layers are simply added.

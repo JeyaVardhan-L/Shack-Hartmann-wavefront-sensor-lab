@@ -1,0 +1,29 @@
+@title  The deformable mirror
+@group  Control
+
+== """
+Commands are in *stroke units*: 1 is as far as an actuator can move. Light reflects, so surface height counts twice in phase.
+
+== class DeformableMirror
+Actuator positions and the shape each one makes.
+
+== def gaussian_influence
+Pushing one actuator raises a soft bump that reaches its neighbours.
+
+== def make_dm
+Actuators at the corners of the lenslets, plus one ring outside the pupil. Without that ring the leftover error was about nine times larger.
+
+== def dm_phase
+The phase the mirror adds for a set of commands, clipped at full stroke.
+
+== def lenslet_response
+What each actuator does to the average phase per lenslet.
+
+== def slope_response
+Poke each actuator and record the slopes. Here it uses exact slopes; a real bench would measure them through the camera.
+
+== def command_matrix
+Invert the poke table: slopes in, commands out.
+
+== def fit_to_surface
+The best the mirror could do for a known phase. Used to measure fitting error.

@@ -1,0 +1,38 @@
+@title  Reading the position of each spot
+@group  The sensor
+
+== """
+Four ways to find a spot to a fraction of a pixel.
+
+== def _cog_xy
+Brightness-weighted average position. A spot with no light returns the centre.
+
+== def cog
+Plain centre of gravity.
+
+== def thresholded_cog
+Zero everything below a fraction of the brightest pixel first, to cut far-off noise.
+
+== def weighted_cog
+Multiply by a soft round window centred on the current guess, and repeat.
+
+== def make_template
+A perfect spot to compare against.
+
+== def correlation
+Find the shift at which the template matches best: first to the nearest pixel, then on a fine grid.
+
+== def _parabola
+Fit a curve through three samples to locate the peak between them.
+
+== METHODS = 
+Look up a method by name.
+
+== def reference_centroids
+Where each spot sits for a flat wave. Edge lenslets are lopsided, so this is not always the centre.
+
+== def shifts
+Measured position minus reference.
+
+== def optical_gain
+How many pixels the method reports per true pixel. Thresholding reads about 1.12 here, and slopes must be divided by it.

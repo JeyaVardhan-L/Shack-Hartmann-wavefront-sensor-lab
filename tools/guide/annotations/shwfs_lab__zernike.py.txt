@@ -1,0 +1,38 @@
+@title  The standard shapes used to describe a wavefront
+@group  Reconstruction
+
+== """
+Noll's numbering and scaling: the modes are *orthonormal* over the disk, so a coefficient is just the average of phase times mode.
+
+== def noll_to_nm
+Turn a single mode number j into radial order n and angular frequency m.
+
+== def radial_polynomial
+The part of each mode that depends on distance from the centre.
+
+== def zernike(j
+One mode: radial part times cosine or sine of the angle.
+
+== def pupil_grid
+Polar coordinates on the square grid, and a mask of the points inside the circle.
+
+== def zernike_basis
+A stack of modes, for projecting many at once.
+
+== def project
+Phase to coefficients.
+
+== def synthesize
+Coefficients back to phase.
+
+== def noll_covariance
+Noll's 1976 formula for how large each mode is in turbulence, and which modes rise and fall together.
+
+== def noll_variance
+The diagonal of that table, scaled to a given telescope and r0.
+
+== def noll_residual
+How much wrinkle remains if the first J modes are removed perfectly.
+
+== def zernike_variance_vk
+The same sizes with a finite outer scale, by direct integration. The very wide range of integration matters: an early version was wrong for tilt.

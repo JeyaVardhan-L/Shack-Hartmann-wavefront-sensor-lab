@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Measuring the sky &middot; shwfs lab</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+<div class="backbar"><a class="backlink" href="index.html#contents">&larr; Contents</a></div>
+
+<div class="divider">07 &middot; Measuring the sky</div>
+<section class="chapter">
+  <header class="chapter-head">
+    <span class="num">CHAPTER 07</span>
+    <h2>Measuring the sky</h2>
+    <p class="lede">The same slopes that drive the mirror also tell how strong and how fast the turbulence is.</p>
+  </header>
+  <div class="prose">
+<p>Four numbers describe the atmosphere for an engineer: <em>r0</em> (how strong), <em>L0</em> (largest eddies), wind (how fast it moves) and <em>&tau;0</em>, the time over which it stays the same. From r0 and wind follow the <em>seeing</em> (size of the blurred star) and the <em>Greenwood frequency</em> (how fast a mirror must keep up).</p>
+  </div>
+
+  <figure class="fig" data-fig="sky">
+    <span class="fig-label">FIG_013</span>
+    <div class="fig-body"></div>
+    <figcaption><b>Four numbers</b> Make the wind fast and r0 small: the mirror now has to work much faster.</figcaption>
+  </figure>
+
+  <div class="prose">
+<p><strong>r0 from slopes.</strong> Compare the tilt of two lenslets some distance apart. Stronger turbulence makes them differ more. Fitting that against an exact model is within about 1% here. Two textbook shortcuts read high: about 5 to 7% from Zernike variances and 11% from the two-aperture (DIMM) formula. <a class="srclink" href="source.html#shwfs_lab/characterize.py@def r0_l0_from_slopes">the fit</a></p><p><strong>Wind from slopes.</strong> If the pattern only slides, the slope map now looks like a shifted copy of the map a moment ago. Finding that shift gives speed and direction: within 4% and 3 degrees here. <a class="srclink" href="source.html#shwfs_lab/temporal.py@def wind_from_slopes">wind</a></p><p>L0 is the weak one. It depends on rare, large eddies, and a short recording does not contain enough of them.</p><p>Longer version with equations and exercises: <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab/blob/main/docs/learn/06-characterisation.md">lesson 06</a>.</p>
+  </div>
+
+  <figure class="fig">
+    <span class="fig-label">FIG_014</span>
+    <div class="fig-body"><img src="figures/06_r0_estimators.png" alt="Three r0 estimators compared with the true value" loading="lazy"></div>
+    <figcaption><b>Three estimates</b> Compare each with the true value line.</figcaption>
+  </figure>
+
+  <div class="qa">
+    <div class="row"><span class="lab">IN:</span><span class="q">How can one sensor give the wind speed without an anemometer?</span></div>
+    <div class="row"><span class="lab">OUT:</span><div class="a"><p>Frozen flow: the slope pattern at one moment reappears shifted a moment later. The cross-correlation peak of slope maps moves at the wind velocity.</p></div></div>
+  </div>
+</section>
+
+<nav class="pager measure"><a href="reconstruct.html">&larr; 06 &middot; From slopes to wavefront</a><a href="loop.html">08 &middot; The mirror and the loop &rarr;</a></nav>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

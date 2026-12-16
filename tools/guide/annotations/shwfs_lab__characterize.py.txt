@@ -1,0 +1,32 @@
+@title  How strong is the turbulence?
+@group  Measuring the sky
+
+== """
+Estimates seeing, r0 and L0 from recorded slopes.
+
+== def seeing_fwhm_arcsec
+Width of a long-exposure star image.
+
+== def r0_from_zernike
+r0 from how much the Zernike coefficients jitter. Tip and tilt are skipped because vibration and L0 spoil them. Reads about 5 to 7% high here.
+
+== def l0_from_zernike
+The outer scale from the size of tip and tilt. Needs a long record.
+
+== def _pair_diff_var
+How differently two lenslets a given distance apart are tilted.
+
+== def differential_slope_variances
+The same for several distances and both directions, with sensor noise subtracted.
+
+== def r0_dimm
+The classic two-aperture seeing monitor formula. Assumes no outer scale, so reads high here.
+
+== def slope_difference_model(
+The exact theory for square lenslets, by numerical integration. Results are cached because it is slow.
+
+== def r0_l0_from_slopes
+Fit that theory to the measurements. The best estimator here, within about 1%.
+
+== def characterize_static
+The whole recipe: r0, then L0, then r0 again.

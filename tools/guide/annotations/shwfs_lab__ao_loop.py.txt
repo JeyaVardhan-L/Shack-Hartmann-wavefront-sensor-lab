@@ -1,0 +1,23 @@
+@title  The closed loop, frame by frame
+@group  Control
+
+== """
+The order of events in one frame, and what theory says about stability when the correction is late.
+
+== class LoopConfig
+Controller settings. Note the default sensor is *geometric*: exact slopes plus noise. Set `sensor="spots"` for camera images.
+
+== class LoopResult
+Per-frame records, with and without correction.
+
+== def build_system
+Sensor layout, mirror and command matrix, computed once per setting.
+
+== def _make_sensor
+Returns the chosen way of measuring slopes.
+
+== def run_loop
+For each frame: add the mirror shape to the turbulence, record the error, measure, update the integrator. A command takes effect `latency` frames later. A custom `controller` can replace the integrator, which is how the predictors plug in.
+
+== def simulate(
+Make the moving sky, then run the loop on it.

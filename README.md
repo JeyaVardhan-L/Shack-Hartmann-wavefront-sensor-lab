@@ -4,6 +4,8 @@ A small, readable Python lab for **wavefront reconstruction and turbulence chara
 
 > Atmospheric turbulence distorts a flat wavefront. An SH-WFS samples it with a microlens array, making a spot field. Spot shifts give local slopes. From the slopes we reconstruct the wavefront and its Zernike coefficients. The conjugate is sent as an actuator map to a deformable mirror to correct the distortion in real time.
 
+**[Read the field guide](https://jeyavardhan-l.github.io/Shack-Hartmann-wavefront-sensor-lab/)** to learn the whole project from the beginning, with interactive figures and every source file annotated. What is missing and what to work on next is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
 There is no ISRO dataset here, so the project **simulates** SH-WFS time series with a physics model and has a loader so real data can be dropped in later.
 
 ![SH-WFS concept](docs/figures/00_shwfs_concept.png)

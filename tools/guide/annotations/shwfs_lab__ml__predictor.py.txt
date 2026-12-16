@@ -1,0 +1,26 @@
+@title  Guessing where the air will be
+@group  Machine learning
+
+== """
+First recover the turbulence the mirror has been hiding, then forecast its change two frames ahead.
+
+== def projector
+The part of a command the sensor can actually see.
+
+== def pol_sequences
+Training histories with random winds and noise.
+
+== def make_pairs
+Cut histories into (recent past, future change) examples.
+
+== class LinearPredictor
+A linear forecast. Fitted for one wind it works well; one fit for all winds does not.
+
+== def actuator_index
+Where each actuator sits on the square grid.
+
+== class CNNPredictor
+A convolution can represent a sliding pattern, the same everywhere. It saw winds of 5 to 25 m/s only.
+
+== class PredictiveController
+Plugs a forecast into the loop.

@@ -1,0 +1,38 @@
+@title  The simulated Shack-Hartmann sensor
+@group  The sensor
+
+== """
+The forward model: phase in, camera images out. The conventions here (rows are y, the slope vector order, the pixel scale) are used by every later file.
+
+== class WFSGeometry
+The layout: how the pupil grid divides into lenslets and which of them are lit enough to use.
+
+== def gradient_to_shift
+The single most important conversion: pixels of spot movement per radian-per-metre of tilt.
+
+== def make_geometry
+Build the round pupil. A lenslet counts if at least half of it is inside.
+
+== def _to_patches
+A reshaping trick that cuts an image into one square per lenslet, without loops.
+
+== def spot_images
+For each lenslet, a zero-padded Fourier transform of its patch of light gives the spot, as a lens does. Each spot is scaled to its photon count.
+
+== def add_noise
+Photons arrive randomly (Poisson) and the camera adds read noise (Gaussian).
+
+== def measure
+One camera exposure.
+
+== def detector_frame
+Tile the small spot windows into one picture, like a real camera frame.
+
+== def mean_gradient
+The true average tilt over each lenslet. This is the fast *geometric* sensor, and the answer the spot-based sensor is trying to find.
+
+== def simulate_frames
+A moving sky, one noisy exposure at a time.
+
+== def spots_from_shifts
+Spots with a known shift, used to test centroiding methods against the truth.

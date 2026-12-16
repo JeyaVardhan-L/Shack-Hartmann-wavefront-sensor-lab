@@ -1,0 +1,23 @@
+@title  The interactive web page
+@group  Real data and dashboard
+
+== """
+Run with `streamlit run app/dashboard.py`.
+
+== with st.sidebar
+The controls.
+
+== @st.cache_data
+Re-run the simulation only when a setting changes.
+
+== def panel
+Helper for one picture.
+
+== def draw
+The six panels for one frame.
+
+== def show
+Headline numbers above the panels.
+
+== slot = st.empty
+Draw one frame, or step through them when Play is pressed.

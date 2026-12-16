@@ -1,0 +1,23 @@
+@title  Scoring the result
+@group  Control
+
+== """
+Error in nanometres, and the Strehl ratio two ways.
+
+== def rad_to_nm
+Radians of phase to nanometres of path.
+
+== def residual_rms_rad
+Leftover wrinkle, ignoring the constant offset.
+
+== def strehl_marechal
+A quick estimate, exp(-variance), good for small errors.
+
+== def psf(
+The image of a star: the Fourier transform of the pupil, scaled so a perfect telescope peaks at 1.
+
+== def strehl_psf
+The peak of that single image, wherever it is. For an uncorrected star this is its brightest speckle, so it reads higher than a long exposure would. See gap G3 in the roadmap.
+
+== def servo_lag_variance
+Rule of thumb for the error caused by delay.
