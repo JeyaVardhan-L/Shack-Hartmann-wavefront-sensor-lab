@@ -19,7 +19,7 @@ Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit land
 | 12 | 08:14 | M7b | Closed loop with leaky integrator + latency, Strehl metrics, open vs closed plots, GIF | `ao_loop.py`, `metrics.py`, `scripts/run_ao_loop.py`, `docs/learn/07-*` | Loop gain, rejection, servo lag | 2-3 | [x] |
 | 13 | 09:22 | M8a | Dataset builder, CNN slopes -> Zernike, comparison with modal at low SNR | `ml/`, `scripts/generate_dataset.py`, lesson 08 part 1 | Supervised learning on slopes, honest comparison | 2 | [x] |
 | 14 | 10:22 | M8b | Temporal predictor, latency compensation in the loop, honest results | `ml/`, lesson 08 part 2 | Prediction vs servo lag | 2 | [x] |
-| 15 | 11:32 | M9 | Streamlit dashboard, `io.py` loaders, final README, results table, limitations, DIY hardware future work | `app/`, `io.py`, `README.md` | Plugging in real data | 2-3 | [ ] |
+| 15 | 11:32 | M9 | Streamlit dashboard, `io.py` loaders, final README, results table, limitations, DIY hardware future work | `app/`, `io.py`, `README.md` | Plugging in real data | 2-3 | [x] |
 
 ## Decisions
 
@@ -41,3 +41,4 @@ Times are local (IST), all on 2026-12-16. Tick a chunk when its last commit land
 - Chunk 12 actually started at 08:36 (the 08:14 slot was missed when the session clock jumped); chunks 13-15 keep their times (all gaps stay >= 21 min). Loop: latency L means a command takes effect L frames after the measurement; Strehl uses the PSF peak. Open-loop reference is recorded in every run.
 - ML (chunk 13): targets are the first 20 Zernike modes (j=2..21); baselines are the classical pseudo-inverse and a per-photon-bin ridge regression (the strongest linear competitor). PyTorch stays optional; its test uses importorskip so CI runs without it.
 - Chunk 14: predictive control learns the change of the pseudo-open-loop command; baselines include a per-wind linear filter so the CNN is not compared only with weak ones. The run finished about 13:00 (restarts and a clock jump), past chunk 15's 11:32 slot, so chunk 15 starts right after the merge (more than 21 min after chunk 14 started).
+- Chunk 15 started 13:07 (after the chunk 14 overrun). The dashboard's control loop uses the DM command matrix; its reconstructor selector changes only the display panel. FITS was verified in a short-path environment because Windows cannot load astropy's FITS module from this deep folder.
