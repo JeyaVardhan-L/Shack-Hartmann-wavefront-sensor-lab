@@ -58,3 +58,65 @@ Doing nothing gives 5.13 rad.
 1. Train on half the data. Which region of the curve gets worse first?
 2. Remove the photon-level input channel. Where does the CNN lose, and why?
 3. Test the trained network on screens with `r0=0.2`. Compare with a ridge trained at 0.1 m.
+
+## Part 2: predicting the turbulence (latency compensation)
+
+Code: `shwfs_lab/ml/predictor.py`, tests `tests/test_predictor.py`, run
+`python scripts/run_ml_predict.py`.
+
+### Why predict
+With 2 frames of latency the DM always applies a correction for a wavefront that has already
+moved on. At 20 m/s the pattern travels 4 cm in 2 ms. If frozen flow holds, the future is
+predictable: it is the present, shifted.
+
+### Pseudo open loop
+The sensor only sees the residual, so first rebuild the disturbance. With measured residual
+$e_k=C\,s_k$ and command $u_k$ on the DM during that exposure,
+$$t_k = e_k - P\,u_k,\qquad P = C D,$$
+and the ideal command two frames later is $u=-t_{k+2}$. A predictor forecasts the **change**
+$t_{k+2}-t_k$ from the last 4 values of $t$. Forecasting zero change is the "no prediction"
+controller, which makes the comparison clean.
+
+### The competitors
+| name | what it is |
+|---|---|
+| integrator | the classical loop of lesson 07, gain tuned |
+| no prediction | pseudo open loop, latest value |
+| linear, all winds | one ridge regression over all actuators, trained on random winds |
+| linear, this wind | the same, but refitted on data with the wind of the test case |
+| linear conv | the CNN with its activations removed (one shared linear filter) |
+| CNN predictor | 4 small convolutions on the actuator grid, trained on winds 5-25 m/s |
+
+### Results (Strehl, mean over 3 unseen wind directions, $r_0$ = 12 cm, latency 2)
+| wind, slope noise | 5 m/s, 0.02 px | 10, 0.02 | 20, 0.02 | 30, 0.02 | 20, 0.1 |
+|---|---|---|---|---|---|
+| integrator | 0.869 | 0.806 | 0.502 | 0.234 | 0.467 |
+| no prediction | 0.868 | 0.791 | 0.562 | 0.363 | 0.534 |
+| linear, all winds | 0.879 | 0.842 | 0.714 | 0.457 | 0.602 |
+| linear, this wind | 0.857 | 0.803 | 0.782 | **0.802** | 0.661 |
+| linear conv | 0.880 | 0.847 | 0.740 | 0.498 | 0.640 |
+| CNN predictor | **0.885** | **0.866** | **0.828** | 0.653 | **0.712** |
+
+![predictive control](../figures/08_predictive_control.png)
+
+**Honest reading**
+- At 5 m/s prediction hardly matters (0.87 vs 0.89): there is little servo lag to remove.
+- At 20 m/s the CNN raises the Strehl from 0.50 (integrator) to 0.83.
+- **At 30 m/s, outside the training range, the CNN loses clearly to the linear filter fitted for
+  that wind** (0.65 vs 0.80). A network does not extrapolate to shifts it has not seen.
+- The linear filter "for this wind" was given the true wind speed and direction for its training
+  data. A real system would have to estimate them (lesson 06) or refit online. It was fitted on
+  only 1000 frames, and at 5-10 m/s it is no better than the simpler options, probably for that
+  reason.
+- A single linear filter for all winds cannot be right: which neighbour to copy from depends on
+  the wind direction. The test `test_linear_predictor_works_for_one_wind_but_not_for_all_winds`
+  checks this. The CNN can infer the motion from the history and then act on it.
+- Everything here is one frozen layer. Real atmospheres have several layers and boiling, which
+  makes prediction harder. These numbers are an upper bound, and no network here was validated on
+  real data.
+
+### Exercises
+1. Set `LATENCY = 4`. Which controllers degrade fastest?
+2. Retrain the CNN with winds up to 35 m/s. What happens at 30 m/s, and at 5 m/s?
+3. Simulate two layers with different winds (`layers=` in `frozen_flow_series`). Does "linear, this
+   wind" still make sense?
