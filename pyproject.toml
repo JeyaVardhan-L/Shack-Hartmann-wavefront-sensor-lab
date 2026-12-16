@@ -5,7 +5,7 @@ description = "Shack-Hartmann wavefront sensing, turbulence characterisation and
 requires-python = ">=3.11"
 
 [tool.setuptools]
-packages = ["shwfs_lab"]
+packages = ["shwfs_lab", "shwfs_lab.ml"]
 
 [tool.ruff]
 line-length = 100
