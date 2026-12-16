@@ -22,7 +22,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 | M4 | Centroiding (4 methods + benchmark) | [04](docs/learn/04-centroiding.md) | done |
 | M5 | Reconstruction (zonal + modal, benchmark) | [05](docs/learn/05-reconstruction.md) | done |
 | M6 | Turbulence characterisation (r0, seeing, L0, tau0, wind, Greenwood) | [06](docs/learn/06-characterisation.md) | done |
-| M7 | DM and closed-loop AO | - | planned |
+| M7 | DM and closed-loop AO (DM done, loop next) | [07](docs/learn/07-dm-and-ao-loop.md) | in progress |
 | M8 | ML upgrade | - | planned |
 | M9 | Dashboard and polish | - | planned |
 
