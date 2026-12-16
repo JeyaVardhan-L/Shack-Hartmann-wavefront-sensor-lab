@@ -1,6 +1,6 @@
 """Turbulence characterisation from SH-WFS data: r0, seeing, outer scale L0.
 
-(tau0, Greenwood frequency and wind estimators are added in the next chunk.)
+(tau0, Greenwood frequency and wind estimators live in `temporal.py`.)
 
 Inputs are slope time series gx, gy [rad/m of phase at the sensing wavelength] of shape
 (T, n_sub, n_sub), with NaN (or ignored) outside `valid`, or Zernike coefficients [rad].
@@ -169,6 +169,7 @@ def characterize_static(gx, gy, valid, coeffs, D: float, wavelength: float) -> d
     1. r0 from the exact differential-slope model, with L0 free (r0 hardly depends on it);
     2. L0 from the tip/tilt variance given that r0;
     3. r0 again with that L0 fixed. Returns r0 [m], L0 [m], seeing [arcsec at `wavelength`].
+    L0 needs many independent tilt samples; from a short record treat it as a rough guess.
     """
     d = D / valid.shape[0]
     var = differential_slope_variances(gx, gy, valid)

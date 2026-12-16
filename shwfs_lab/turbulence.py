@@ -13,6 +13,7 @@ from scipy.special import j0
 # Phase PSD constant, f in cycles/m. 0.0229 (not the rounded 0.023) gives D = 6.88 (r/r0)^(5/3).
 PSD_CONST = 0.0229
 _K0 = 3  # the (2*_K0+1)^2 FFT cells around f = 0 are handled by the low-frequency part
+_PAD = 12  # pixels of margin around the window for the spline prefilter
 _NSUB = 16  # sub-samples per axis when averaging the PSD over a cell
 
 
@@ -208,7 +209,7 @@ def frozen_flow_series(
     iy, ix = np.mgrid[:n_pix, :n_pix].astype(float)
     for w, speed, wdir in layers:
         shift_pix = speed * t_total / delta
-        n_big = _next_pow2(int(np.ceil(n_pix + shift_pix)) + 8)
+        n_big = _next_pow2(int(np.ceil(n_pix + shift_pix)) + 2 * _PAD + 8)
         big = phase_screen(n_big, delta, r0 * w ** (-3.0 / 5.0), L0, rng)
         vx, vy = speed * np.cos(wdir) / delta, speed * np.sin(wdir) / delta  # pixels / s
         # Start at the far side so the pattern slides through the middle of the big screen.
@@ -217,7 +218,8 @@ def frozen_flow_series(
         for k in range(n_frames):
             # Pupil pixel (x, y) at time t sees the screen at (x - v t): features move along +v.
             sx, sy = x0 + ix - vx * k * dt, y0 + iy - vy * k * dt
-            c0x, c0y = int(np.floor(sx.min())) - 3, int(np.floor(sy.min())) - 3
-            crop = big[c0y : int(np.ceil(sy.max())) + 4, c0x : int(np.ceil(sx.max())) + 4]
+            c0x, c0y = int(np.floor(sx.min())) - _PAD, int(np.floor(sy.min())) - _PAD
+            c1y, c1x = int(np.ceil(sy.max())) + _PAD + 1, int(np.ceil(sx.max())) + _PAD + 1
+            crop = big[c0y:c1y, c0x:c1x]
             out[k] += map_coordinates(crop, [sy - c0y, sx - c0x], order=3, mode="nearest")
     return out
