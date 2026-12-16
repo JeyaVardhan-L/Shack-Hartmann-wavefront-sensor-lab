@@ -1,6 +1,6 @@
 # 07 - Deformable mirror and the closed AO loop
 
-Code: `shwfs_lab/dm.py` (this part), `ao_loop.py` and `metrics.py` (part 2, next chunk).
+Code: `shwfs_lab/dm.py` (part 1), `ao_loop.py` and `metrics.py` (part 2). Tests: `tests/test_dm.py`, `tests/test_ao_loop.py`. Demo: `python scripts/run_ao_loop.py`.
 
 ## Part 1: the deformable mirror
 
@@ -47,3 +47,56 @@ Piston and waffle commands make no slopes, so the pseudo-inverse sets them to ze
 1. Change the coupling to 0.05 and 0.3. How does the fitting coefficient $\mu$ change? Which makes the flat-command ripple worse?
 2. Remove the outer ring of actuators (`margin=0`) and repeat the correction of a Zernike wavefront. Where does the residual live?
 3. What stroke do you need so that the 3-sigma peak of turbulence with $D/r_0=10$ (tip/tilt included, $\sigma^2\approx1.03(D/r_0)^{5/3}$) fits within $\pm1$? Hint: surface stroke is half the wavefront in metres.
+
+## Part 2: closing the loop
+
+### One frame
+1. residual $r_k=\varphi_k+\varphi_{DM}(u_{\text{applied}})$,
+2. the WFS measures its slopes $s_k$ (`sensor="geometric"` = exact mean gradients plus white noise, fast; `sensor="spots"` = full spot images and thresholded CoG),
+3. leaky integrator: $u\leftarrow \ell\,u-g\,C\,s_k$, clipped to the stroke (anti-windup),
+4. the DM applies $u$ **`latency` frames later**. `latency=1` is the best possible (before the next exposure); `2` models read-out and computation as one extra frame.
+
+An integrator is used because the sensor sees only the *residual*: the command must accumulate. The leak $\ell<1$ slowly forgets unobservable drift.
+
+### Loop theory, checked in the tests
+With a static aberration $e_k$ (controllable part) and $\ell=1$:
+
+- latency 1: $e_{k+1}=(1-g)\,e_k$, so the error shrinks by exactly $(1-g)$ per frame (test: ratio 0.5 within 8% at $g=0.5$);
+- latency 2: $e_{k+1}=e_k-g\,e_{k-1}$, stable only for $g<1$ (test: $g=0.8$ converges, $g=1.3$ blows up until the stroke saturates);
+- leak: steady state $e_\infty/e_0=(1-\ell)/(1-\ell+g)$ (test: matches within 12%).
+
+### Results (r0 = 12 cm at 500 nm, wind 10 m/s, 1 kHz, 16x16 lenslets, 249 actuators)
+![time series](../figures/07_loop_timeseries.png)
+
+| | residual RMS | Strehl (PSF peak) |
+|---|---|---|
+| open loop | 374 nm | 0.09 |
+| closed loop, gain 0.5, latency 2 | 43 nm | 0.75 (Marechal $e^{-\sigma^2}$: 0.745) |
+
+Metrics (`metrics.py`): `residual_rms_nm`, `strehl_marechal`, and `strehl_psf` (the PSF is an FFT of the pupil field, 4x padded, normalised by the diffraction-limited peak). The tests confirm the two Strehl definitions agree for small errors.
+
+![gain and wind sweep](../figures/07_gain_wind_sweep.png)
+
+Closed-loop residual RMS in nm (latency 2, 200 frames, first 40 skipped):
+
+| wind [m/s] \ gain | 0.1 | 0.2 | 0.3 | 0.5 | 0.7 | 0.9 |
+|---|---|---|---|---|---|---|
+| 5 | 77.7 | 49.5 | 39.7 | 32.8 | **30.7** | 33.1 |
+| 10 | 118.1 | 75.9 | 58.8 | 44.3 | 38.9 | **38.8** |
+| 20 | 147.9 | 111.5 | 92.4 | 74.3 | **70.7** | 98.9 |
+| 30 | 178.6 | 142.4 | 122.4 | 103.6 | **101.9** | 132.3 |
+
+Open loop is 463 nm in this run. Reading it:
+- There is an **optimal gain** (0.7-0.9 here): too low and the loop cannot follow the turbulence, too high and the delay makes it ring (gain 0.9 is worse than 0.7 at 20 and 30 m/s).
+- Faster wind leaves a larger residual: the **servo-lag** error. Subtracting the wind-0 floor (fitting + sensor noise, 828 nm$^2$), the temporal variance is 246, 1140, 4697, 9932 nm$^2$ at 5, 10, 20, 30 m/s. Greenwood theory predicts $\propto v^{5/3}$; we see a steeper rise between 5 and 20 m/s (4.1-4.6x per doubling instead of 3.2x) and about the predicted slope from 20 to 30. The simplified floor subtraction and the loop's rejection curve (not a pure power of $v$) explain part of this; we do not claim a clean match.
+- The loop's job is also to beat the Greenwood frequency: $f_G$ is 18, 36, 71, 107 Hz for these winds, while the 1 kHz loop with 2 frames of lag has a 3 dB bandwidth of only about 50-100 Hz. The ratio $(f_G/f_{3dB})^{5/3}$ (`servo_lag_variance`) is the rule of thumb.
+
+### GIF
+`docs/figures/07_ao_loop.gif` shows turbulence, the residual after the DM, and the uncorrected and corrected PSF over 60 ms (frames 40-100 of the run).
+
+![AO loop](../figures/07_ao_loop.gif)
+
+### Exercises
+1. Set `latency=1` and repeat the gain sweep. Where is the optimum gain now, and why?
+2. Add `slope_noise_px=0.2`. How does the optimum gain move, and what is the reason (hint: noise is also integrated)?
+3. Use `sensor="spots"` with `photons_per_subap=100`. How low can the light go before the loop is worse than open loop?
