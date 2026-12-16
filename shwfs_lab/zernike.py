@@ -139,3 +139,27 @@ def noll_residual(j_max: int, d_over_r0: float = 1.0) -> float:
         return float(0.2944 * j_max ** (-np.sqrt(3) / 2) * d_over_r0 ** (5.0 / 3.0))
     left = PISTON_REMOVED_VARIANCE - noll_variance(j_max)[1:].sum()
     return float(left * d_over_r0 ** (5.0 / 3.0))
+
+
+def zernike_variance_vk(j: int, d_over_r0: float, d_over_l0: float = 0.0) -> float:
+    """Variance of Zernike coefficient j for von Karman turbulence [rad^2], by direct integration.
+
+    var_j = int Phi(f) |Q_j(f)|^2 d^2f  with  |Q_j|^2 = (n+1) [2 J_{n+1}(x) / x]^2 (angle-averaged,
+    x = pi f D) and the phase PSD Phi = 0.0229 r0^(-5/3) (f^2 + 1/L0^2)^(-11/6).
+    `d_over_l0 = D / L0` (0 = Kolmogorov). For Kolmogorov this reproduces Noll's table.
+    """
+    from scipy.special import jv
+
+    n, _ = noll_to_nm(j)
+    # Gauss-Legendre on [a, b] pieces: log-spaced near 0, then pi-wide pieces for the Bessel wiggles
+    edges = np.concatenate([np.geomspace(1e-18, np.pi, 60), np.arange(1, 1000) * np.pi])
+    gx, gw = np.polynomial.legendre.leggauss(16)
+    a, b = edges[:-1, None], edges[1:, None]
+    x = (0.5 * (b - a) * gx + 0.5 * (a + b)).ravel()
+    w = (0.5 * (b - a) * gw).ravel()
+    # f = x / (pi D): in units D = 1, r0 = 1/d_over_r0
+    f = x / np.pi
+    psd = 0.0229 * d_over_r0 ** (5 / 3) * (f**2 + d_over_l0**2) ** (-11 / 6)
+    q2 = (n + 1) * (2 * jv(n + 1, x) / x) ** 2
+    # d^2f = 2 pi f df = 2 pi (x / pi) dx / pi = 2 x dx / pi
+    return float(np.sum(w * psd * q2 * 2 * x / np.pi))
