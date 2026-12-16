@@ -23,7 +23,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 | M5 | Reconstruction (zonal + modal, benchmark) | [05](docs/learn/05-reconstruction.md) | done |
 | M6 | Turbulence characterisation (r0, seeing, L0, tau0, wind, Greenwood) | [06](docs/learn/06-characterisation.md) | done |
 | M7 | DM and closed-loop AO (Strehl 0.09 -> 0.75 at r0=12 cm, wind 10 m/s) | [07](docs/learn/07-dm-and-ao-loop.md) | done |
-| M8 | ML upgrade | - | planned |
+| M8 | ML upgrade (part 1: CNN beats linear below ~100 photons, not above ~150) | [08](docs/learn/08-machine-learning.md) | in progress |
 | M9 | Dashboard and polish | - | planned |
 
 ## How to run
@@ -31,6 +31,7 @@ The repo grows chunk by chunk, see [PLAN.md](PLAN.md). Each chunk adds code, tes
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt -e .
+# optional ML extras (PyTorch): pip install -r requirements-ml.txt
 python -m pytest -q
 ruff check .
 ```
