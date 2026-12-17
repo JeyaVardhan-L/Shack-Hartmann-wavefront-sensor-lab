@@ -1,0 +1,14 @@
+@title  The linear rivals
+@group  Machine learning
+
+== """
+A network is only interesting if it beats a good linear method.
+
+== def flat_slopes
+Slopes as one long row per example.
+
+== def modal_baseline
+The classical inverse, which knows nothing about noise.
+
+== class RidgeBank
+The best linear rule learned from the training data, one per brightness band.

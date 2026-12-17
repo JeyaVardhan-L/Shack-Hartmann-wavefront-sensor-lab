@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finding the spots &middot; shwfs lab</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+<div class="backbar"><a class="backlink" href="index.html#contents">&larr; Contents</a></div>
+
+<div class="divider">04 &middot; Finding the spots</div>
+<section class="chapter">
+  <header class="chapter-head">
+    <span class="num">CHAPTER 04</span>
+    <h2>Finding the spots</h2>
+    <p class="lede">Everything downstream depends on reading each spot's position to a fraction of a pixel.</p>
+  </header>
+  <div class="prose">
+<p>The obvious method is the <em>centre of gravity</em>: average the pixel positions, weighted by brightness. It fails in dim light. A noisy pixel far from the spot pulls the average strongly, like a child at the end of a seesaw.</p>
+    <p>Four methods are implemented:</p>
+    <ul><li><strong>Plain centre of gravity.</strong></li><li><strong>Thresholded:</strong> ignore pixels below a fraction of the brightest one.</li><li><strong>Weighted:</strong> trust pixels near the current guess more, and repeat.</li><li><strong>Correlation:</strong> slide a template spot over the image and find the best match.</li></ul>
+  </div>
+
+  <figure class="fig" data-fig="centroid">
+    <span class="fig-label">FIG_007</span>
+    <div class="fig-body"></div>
+    <figcaption><b>One spot</b> Turn the photons down and compare the two errors. Press New noise a few times.</figcaption>
+  </figure>
+
+  <div class="prose">
+<p>In the benchmark, weighted centre of gravity is best above about 1000 photons and the plain version is poor in low light. A thresholded estimate also reads shifts about 12% too large here. That constant is the <em>optical gain</em>, and it has to be divided out: forgetting to do so once made the turbulence strength estimate 13% wrong. <a class="srclink" href="source.html#shwfs_lab/centroid.py@def thresholded_cog">the methods</a> <a class="srclink" href="source.html#shwfs_lab/centroid.py@def optical_gain">optical gain</a></p><p>Longer version with equations and exercises: <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab/blob/main/docs/learn/04-centroiding.md">lesson 04</a>.</p>
+  </div>
+
+  <figure class="fig">
+    <span class="fig-label">FIG_008</span>
+    <div class="fig-body"><img src="figures/04_centroid_error.png" alt="Centroid error against photon count for four methods" loading="lazy"></div>
+    <figcaption><b>Benchmark</b> Read it from left (dim) to right (bright).</figcaption>
+  </figure>
+
+  <div class="qa">
+    <div class="row"><span class="lab">IN:</span><span class="q">Why not always use the plain centre of gravity?</span></div>
+    <div class="row"><span class="lab">OUT:</span><div class="a"><p>Noise in pixels far from the spot has a long lever arm, so in dim light it dominates. Thresholding or weighting removes those pixels, at the price of a gain that must be calibrated.</p></div></div>
+  </div>
+</section>
+
+<nav class="pager measure"><a href="sensor.html">&larr; 03 &middot; The Shack-Hartmann sensor</a><a href="zernike.html">05 &middot; Shapes of a wavefront &rarr;</a></nav>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

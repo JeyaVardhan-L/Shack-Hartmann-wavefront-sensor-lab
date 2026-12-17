@@ -1,0 +1,20 @@
+@title  The network that reads slopes
+@group  Machine learning
+
+== """
+A small convolutional network. It needs PyTorch.
+
+== def to_tensor
+Four input pictures: x slopes, y slopes, which lenslets exist, and how bright it is.
+
+== class SlopeNet
+Four convolution layers and two dense layers.
+
+== def train(
+Ordinary supervised training on squared wavefront error.
+
+== def predict
+Coefficients for a set of examples.
+
+== def inference_time
+Time for one frame: about 1.3 ms on a laptop processor.

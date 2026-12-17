@@ -1,0 +1,29 @@
+@title  Loading recorded data
+@group  Real data and dashboard
+
+== """
+A recording is a data file plus a JSON description. Only files written by the simulator have been read so far.
+
+== class Recording
+The data and its description.
+
+== def read_array
+Read `.npy`, `.npz` or `.fits`.
+
+== def load(
+Read both files and check that the shapes agree.
+
+== def shift_per_gradient
+The pixel scale, from the lens focal length and pixel size when given.
+
+== def slopes_from_frames
+Camera frames to slopes, with a flat reference and dark frame if available, corrected for optical gain.
+
+== def reduce
+The whole analysis: wavefront modes, r0, L0, seeing, wind, coherence time.
+
+== def save_recording
+Write a recording in the same format.
+
+== def export_simulation
+Make a stand-in recording from the simulator.

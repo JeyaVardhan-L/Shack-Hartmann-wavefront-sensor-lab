@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Describing the turbulence &middot; shwfs lab</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+<div class="backbar"><a class="backlink" href="index.html#contents">&larr; Contents</a></div>
+
+<div class="divider">02 &middot; Describing the turbulence</div>
+<section class="chapter">
+  <header class="chapter-head">
+    <span class="num">CHAPTER 02</span>
+    <h2>Describing the turbulence</h2>
+    <p class="lede">The air is random, but its statistics follow rules, and one number says how bad it is.</p>
+  </header>
+  <div class="prose">
+<p>Nobody can predict each pocket of air. What can be said is how different the wave is between two points a distance <em>r</em> apart, on average. That is the <em>structure function</em> D(r). For the standard (Kolmogorov) model of turbulence:</p>
+    <p><code>D(r) = 6.88 (r / r0)^(5/3)</code></p>
+    <p><em>r0</em>, the <em>Fried parameter</em>, is the size of a patch of air over which the wave stays roughly flat (about 1 radian of wrinkle). Small r0 means bad air. 5 cm is poor, 20 cm is excellent. A 1 m telescope with r0 of 10 cm has about a hundred independent patches across it.</p>
+    <p>Real air has no eddies bigger than a few tens of metres. That limit is the <em>outer scale</em> L0, and adding it gives the von K&aacute;rm&aacute;n model used in this project.</p>
+    <p>Wind carries the pattern across the telescope. Over a few milliseconds the pattern hardly changes shape, it only slides. This is <em>Taylor's frozen-flow</em> idea.</p>
+  </div>
+
+  <figure class="fig" data-fig="screen">
+    <span class="fig-label">FIG_003</span>
+    <div class="fig-body"></div>
+    <figcaption><b>A patch of sky</b> Lower r0 to make the air worse, then move time forward and watch the pattern slide without changing.</figcaption>
+  </figure>
+
+  <div class="prose">
+<h3>How the code makes a sky</h3><p>A <em>phase screen</em> is one random sample of this field. The code fills the Fourier plane with random numbers whose size follows the turbulence spectrum and transforms back. A plain transform misses the very large, slow ripples, and the simulated D(r) came out too low. Adding those ripples separately fixed it to within about 3%. <a class="srclink" href="source.html#shwfs_lab/turbulence.py@def phase_screen">phase_screen</a> <a class="srclink" href="source.html#shwfs_lab/turbulence.py@def frozen_flow_series">moving sky</a></p><p>Longer version with equations and exercises: <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab/blob/main/docs/learn/01-turbulence.md">lesson 01</a>.</p>
+  </div>
+
+  <figure class="fig">
+    <span class="fig-label">FIG_004</span>
+    <div class="fig-body"><img src="figures/01_structure_function.png" alt="Plot of simulated structure function against theory" loading="lazy"></div>
+    <figcaption><b>Check</b> Compare the simulated points with the theory line. The test suite does the same comparison.</figcaption>
+  </figure>
+
+  <div class="qa">
+    <div class="row"><span class="lab">IN:</span><span class="q">What is r0?</span></div>
+    <div class="row"><span class="lab">OUT:</span><div class="a"><p>The diameter over which the wavefront stays flat to about one radian. It sets the blur of a long exposure (0.98 wavelength / r0) and how many mirror actuators are worth having.</p></div></div>
+  </div>
+</section>
+
+<nav class="pager measure"><a href="light.html">&larr; 01 &middot; Light, air and blur</a><a href="sensor.html">03 &middot; The Shack-Hartmann sensor &rarr;</a></nav>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

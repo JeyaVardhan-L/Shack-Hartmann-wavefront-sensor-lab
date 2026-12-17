@@ -1,0 +1,14 @@
+@title  What the dashboard shows
+@group  Real data and dashboard
+
+== """
+Kept apart from the web page so it can be tested without it.
+
+== def run_demo
+A closed loop with the full spot-image sensor, keeping every frame.
+
+== def frame_view
+For one frame: the camera image, the rebuilt wavefront and the star image.
+
+== def command_map
+Lay the actuator commands out as a square picture.

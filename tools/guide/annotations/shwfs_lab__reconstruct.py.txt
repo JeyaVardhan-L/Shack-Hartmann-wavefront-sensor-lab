@@ -1,0 +1,44 @@
+@title  Turning slopes back into a wavefront
+@group  Reconstruction
+
+== """
+Every method here ends as a matrix R with phase = R times slopes.
+
+== def slope_vector
+All x tilts, then all y tilts, of the lit lenslets.
+
+== def shifts_to_gradient
+Pixels back to radians per metre, correcting the optical gain.
+
+== def phase_at_lenslets
+The true phase averaged per lenslet, for scoring the result.
+
+== def residual_rms
+Error size with the unknowable constant offset (piston) removed.
+
+== def regularised_pinv
+A least-squares inverse through the singular value decomposition. Directions the sensor can hardly see are dropped or damped, because inverting them would amplify noise.
+
+== def interaction_matrix
+What slopes each Zernike mode would produce: one column per mode.
+
+== def modal_reconstructor
+Invert that table. Columns are first scaled to the same length. Without this the cut-off deleted the low modes, a real bug found here.
+
+== def coefficients_to_phase
+Draw the wavefront from coefficients. It is left unmasked by default because a hard edge spoils the slopes of rim lenslets.
+
+== def _index_map
+Number the lit lenslets.
+
+== def southwell_matrices
+Phase at lenslet centres: the difference between neighbours equals the average of their slopes times the spacing.
+
+== def fried_matrix
+Phase at lenslet corners: a slope is the difference of the two right corners and the two left ones. A checkerboard pattern is invisible to this layout.
+
+== def zonal_reconstructor
+Build either zonal matrix.
+
+== def noise_propagation
+One number for how much a matrix amplifies sensor noise.

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Running it &middot; shwfs lab</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+<div class="backbar"><a class="backlink" href="index.html#contents">&larr; Contents</a></div>
+
+<div class="divider">10 &middot; Running it</div>
+<section class="chapter">
+  <header class="chapter-head">
+    <span class="num">CHAPTER 10</span>
+    <h2>Running it</h2>
+    <p class="lede">Where each thing lives, how to run it, and how to feed it real data.</p>
+  </header>
+  <div class="prose">
+<h3>Set up</h3>
+    <p>You need Python 3.14, the version it is tested with. In PowerShell, in a short folder path:</p>
+    <pre><code>git clone https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab.git
+cd Shack-Hartmann-wavefront-sensor-lab
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt -e .
+python -m pytest -q</code></pre>
+    <h3>The map</h3>
+    <ul>
+      <li><code>shwfs_lab/</code>: the package, one idea per file. <a href="source.html">Read it annotated</a>.</li>
+      <li><code>tests/</code>: each physics claim checked against theory. About 11 minutes.</li>
+      <li><code>scripts/</code>: regenerate every figure and benchmark.</li>
+      <li><code>app/</code>: the interactive dashboard.</li>
+      <li><code>docs/learn/</code>: nine lessons with exercises.</li>
+      <li><code>PLAN.md</code>: how it was built and why each choice was made.</li>
+    </ul>
+  </div>
+
+  <figure class="fig">
+    <span class="fig-label">FIG_019</span>
+    <div class="fig-body"><img src="figures/09_dashboard.jpg" alt="The dashboard with sliders, spot image, wavefront, mirror commands and Strehl plot" loading="lazy"></div>
+    <figcaption><b>Dashboard</b> Run <code>pip install -r requirements-app.txt</code>, then <code>streamlit run app/dashboard.py</code>.</figcaption>
+  </figure>
+
+  <div class="prose">
+<h3>Real data</h3>
+    <p>Put camera frames (<code>.fits</code>, <code>.npy</code> or <code>.npz</code>) next to a small JSON file describing the optics. <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab/blob/main/docs/data-format.md">The format</a>. <a class="srclink" href="source.html#shwfs_lab/io.py@def reduce">reduce</a></p>
+    <pre><code>from shwfs_lab import io
+out = io.reduce(io.load("data/run1.npz"))
+print(out["r0"], out["wind_speed"], out["tau0"])</code></pre>
+    <p>The loader has only been tried on files the simulator wrote.</p>
+  </div>
+
+  <div class="qa">
+    <div class="row"><span class="lab">IN:</span><span class="q">How do you know the physics is right?</span></div>
+    <div class="row"><span class="lab">OUT:</span><div class="a"><p>Each claim is tested against a formula from the literature: structure function, Zernike variances, loop convergence rate and so on. That shows the code matches theory. It does not show theory and code match a real sensor.</p></div></div>
+  </div>
+</section>
+
+<nav class="pager measure"><a href="ml.html">&larr; 09 &middot; Where machine learning helps</a><a href="gaps.html">11 &middot; What is missing &rarr;</a></nav>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>

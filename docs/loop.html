@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The mirror and the loop &middot; shwfs lab</title>
+<meta name="description" content="A field guide to shwfs_lab: wavefront sensing and adaptive optics explained from the start, with interactive figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">shwfs lab <span>/ field guide</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page">Guide</a><a href="source.html">Source</a><a href="questions.html">Questions</a><a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></nav>
+</header>
+
+<main class="page">
+<div class="backbar"><a class="backlink" href="index.html#contents">&larr; Contents</a></div>
+
+<div class="divider">08 &middot; The mirror and the loop</div>
+<section class="chapter">
+  <header class="chapter-head">
+    <span class="num">CHAPTER 08</span>
+    <h2>The mirror and the loop</h2>
+    <p class="lede">Measuring is half the job. The other half is correcting, again and again, while always running late.</p>
+  </header>
+  <div class="prose">
+<p>A <em>deformable mirror</em> is a thin reflective sheet with pistons behind it, 249 here. Pushing one raises a soft bump. Because light goes to the mirror and back, a bump of height z delays the wave by twice that.</p>
+    <p>To learn what each piston does, poke it and record what the sensor sees. Inverting that table gives the <em>command matrix</em>: slopes in, piston movements out. <a class="srclink" href="source.html#shwfs_lab/dm.py@def make_dm">the mirror</a> <a class="srclink" href="source.html#shwfs_lab/dm.py@def slope_response">poking</a></p>
+    <p>The sensor looks after the mirror, so it only sees what is left over. The controller adds each new correction to the old one (an <em>integrator</em>), with a <em>gain</em> below 1 so it does not overreact. It is also late: reading the camera and computing take time, two frames in these runs.</p>
+  </div>
+
+  <figure class="fig" data-fig="loop">
+    <span class="fig-label">FIG_015</span>
+    <div class="fig-body"></div>
+    <figcaption><b>Chasing a moving target</b> Raise the delay and the gain together until it breaks. Then turn on the bug: a sign error turns correction into amplification.</figcaption>
+  </figure>
+
+  <div class="prose">
+<p>With r0 = 12 cm, wind 10 m/s, 1000 frames a second and two frames of delay, the leftover wrinkle falls from 374 to 43 nm and the <em>Strehl ratio</em> (image peak compared with a perfect telescope) goes from 0.09 to 0.75. <a class="srclink" href="source.html#shwfs_lab/ao_loop.py@def run_loop">the loop</a></p><p><strong>Read those numbers with care.</strong> This run uses the fast <em>geometric</em> sensor (exact slopes plus a little noise), not spot images. And Strehl here is the brightest point of each single snapshot, wherever it is, averaged over snapshots. The textbook long exposure of the uncorrected star is much lower: in a check with the same sky it was 0.025 against 0.100. <a href="gaps.html">Gap G3</a> records this.</p><p>Longer version with equations and exercises: <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab/blob/main/docs/learn/07-dm-and-ao-loop.md">lesson 07</a>.</p>
+  </div>
+
+  <figure class="fig">
+    <span class="fig-label">FIG_016</span>
+    <div class="fig-body"><img src="figures/07_ao_loop.gif" alt="Animation of turbulence, residual and images with and without correction" loading="lazy"></div>
+    <figcaption><b>Before and after</b> Watch the right-hand image stay tight while the uncorrected one boils.</figcaption>
+  </figure>
+
+  <div class="qa">
+    <div class="row"><span class="lab">IN:</span><span class="q">What limits how well an AO loop can do?</span></div>
+    <div class="row"><span class="lab">OUT:</span><div class="a"><p>Fitting error (too few actuators for the fine wrinkles), delay (the air moves before the mirror does), sensor noise, and aliasing. More gain reduces delay error and lets in more noise.</p></div></div>
+  </div>
+</section>
+
+<nav class="pager measure"><a href="sky.html">&larr; 07 &middot; Measuring the sky</a><a href="ml.html">09 &middot; Where machine learning helps &rarr;</a></nav>
+
+<footer class="footer">
+  <span>shwfs_lab &middot; all results are simulated</span>
+  <span><a href="source.html">Source, annotated</a> &middot; <a href="questions.html">Questions</a> &middot; <a href="https://github.com/JeyaVardhan-L/Shack-Hartmann-wavefront-sensor-lab">GitHub</a></span>
+</footer>
+
+</main>
+
+<script src="assets/site.js"></script>
+<script src="assets/figures.js"></script>
+</body>
+</html>
